@@ -411,6 +411,10 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.55 (30 Nov 2026) - laptop Options panel wider:** 780px (was 460px, capped at the
+  window width), buttons in 3 columns, no sideways scroll on the panel; the savings-targets
+  and vest tables keep their cells on one line ("20,0 %") and scroll inside their own box
+  only if the window is still too narrow.
 - **v3.54 (30 Nov 2026) - vest dates and planned vests:** each vest row in Options / Settings
   > Forecast settings picks its date with two dropdowns, month (Jan-Dec, `data-fc="vdm"`) and
   year (from last year, or the oldest vest, to the plan's end year, `vdy`). The old
