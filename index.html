@@ -550,27 +550,31 @@
 .nw .acd .again.pos{color:#7fd0a3;}
 .nw .acd .again.neg{color:#ff8a8a;}
 /* v3.45: pill toggle with a sliding thumb */
-.nwtools .nwview{position:relative; display:inline-grid; grid-template-columns:1fr 1fr 1fr; margin-right:auto;
+.nwtools{flex-wrap:wrap;}
+.nwtools .nwview{position:relative; display:inline-grid; grid-template-columns:1fr 1fr; margin-right:auto;
   padding:3px; background:#0f1626; border:1px solid var(--grid); border-radius:999px;}
-.nwtools .nwview::before{content:''; position:absolute; top:3px; bottom:3px; left:3px; width:calc((100% - 6px) / 3);
+.nwtools .nwview::before{content:''; position:absolute; top:3px; bottom:3px; left:3px; width:calc(50% - 3px);
   border-radius:999px; background:#7fd0a3; box-shadow:0 1px 6px rgba(127,208,163,.35);
   transition:transform .22s ease;}
-.nwtools .nwview.acct::before{transform:translateX(100%);}
-.nwtools .nwview.map::before{transform:translateX(200%);}
-/* v3.58: Area view = treemap of the assets (tile size = value), coloured by category */
-.nwmap{position:relative; width:100%; border-radius:10px; overflow:hidden; background:#0b1220; margin:0 0 8px;}
-.nwmap .tm{position:absolute; box-sizing:border-box; border:1px solid #0b1220; overflow:hidden; cursor:pointer;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
-  color:#0b1220; padding:2px 4px; line-height:1.2;}
-.nwmap .tm:hover{filter:brightness(1.08);}
-.nwmap .tm.sel{outline:2px solid #fff; outline-offset:-3px;}
-.nwmap .tm .c{font-size:10px; opacity:.7;}
-.nwmap .tm .n{font-weight:600;}
-.nwmap .tm .v{font-size:11px; opacity:.85;}
-.nwmap .tm .n, .nwmap .tm .c{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.nwtools .nwview.acct::before, .nwtools .nwmode.area::before{transform:translateX(100%);}
+.nwtools .nwmode{margin-right:0;}
+/* v3.60: Area view = one rounded block per category (or per account), size ~ value */
+.nwmap{position:relative; width:100%; margin:2px 0 6px;}
+.nwmap .tm{position:absolute; box-sizing:border-box; overflow:hidden; cursor:pointer; border-radius:12px;
+  background:linear-gradient(160deg, hsl(var(--h) 42% 24%), hsl(var(--h) 38% 16%));
+  border:1px solid hsl(var(--h) 50% 42% / .55);
+  display:flex; flex-direction:column; justify-content:space-between; padding:10px 12px; color:var(--ink);
+  transition:transform .15s ease, border-color .15s ease;}
+.nwmap .tm:hover{border-color:hsl(var(--h) 60% 60%); transform:translateY(-1px);}
+.nwmap .tm.sel{border-color:hsl(var(--h) 70% 70%); box-shadow:0 0 0 1px hsl(var(--h) 70% 70%) inset;}
+.nwmap .tm .n{font-size:12px; font-weight:600; color:#c7d0e0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.nwmap .tm .v{font-weight:700; color:hsl(var(--h) 70% 80%); line-height:1.1; white-space:nowrap;}
+.nwmap .tm .p{font-size:11px; color:#9aa6bd; white-space:nowrap;}
+.nwmap .tm .p .g{color:#7fd0a3; font-weight:600; margin-left:6px;} .nwmap .tm .p .g.neg{color:#ff8a8a;}
+.nwmap .tm.sm{padding:6px 8px; justify-content:center;}
 .nwmapcap{min-height:18px; font-size:12px; color:var(--muted); margin:0 2px 10px;}
 .nwmapcap b{color:var(--ink);}
-@media (max-width:760px){ .nwmap .tm .c{font-size:9px;} .nwmap .tm .v{font-size:10px;} }
+@media (prefers-reduced-motion:reduce){ .nwmap .tm{transition:none;} }
 .nwtools .nwview button{position:relative; z-index:1; background:transparent; border:0; border-radius:999px;
   padding:5px 14px; color:#9aa6bd; font-weight:500; white-space:nowrap; transition:color .22s ease;}
 .nwtools .nwview button:hover{background:transparent; color:var(--ink);}
@@ -1621,7 +1625,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.59';
+const APP_VER='v3.60';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -2758,7 +2762,9 @@ let nwOpen=new Set();
 let nwDetOpen=new Set();   // CREDITS / DEBTS account rows whose DETAIL lines are open
 /* v3.43 (27 Nov 2026): Net Worth tables grouped by category ('cat') or by account ('acct'),
    saved on this device only */
-let nwView=(()=>{ try{ const v=localStorage.getItem('fs2-nwview-v1'); return v==='acct'||v==='map' ? v : 'cat'; }catch(e){ return 'cat'; } })();
+let nwView=(()=>{ try{ return localStorage.getItem('fs2-nwview-v1')==='acct' ? 'acct' : 'cat'; }catch(e){ return 'cat'; } })();
+/* v3.60: Table | Area switch, saved on this device ('map' was the v3.58 Area view value) */
+let nwArea=(()=>{ try{ return localStorage.getItem('fs2-nwmap-v1')==='1' || localStorage.getItem('fs2-nwview-v1')==='map'; }catch(e){ return false; } })();
 /* v3.58: squarified treemap. items = [{v>0,...}] sorted high -> low; returns [{it,x,y,w,h}] in px */
 function nwSquarify(items,x,y,w,h){
   const out=[]; const tot=items.reduce((s,i)=>s+i.v,0); if(!(tot>0)||w<=0||h<=0) return out;
@@ -2780,7 +2786,7 @@ function nwSquarify(items,x,y,w,h){
   }
   return out;
 }
-const NW_MAP_COL=['#f6c58f','#f3e08a','#b9e4a0','#9fd8e8','#c3b8f0','#f2a9c4','#a8e0c8','#e8c8a0','#b0c4f5','#f0b8a0','#d6e8a0','#c9d3e0'];
+const NW_MAP_HUE=[152,205,262,35,185,330,225,95,15,295];   // v3.60: tint hues, site green first
 function buildNetWorth(){
   const holds=NWHOLD; const wrap=document.getElementById('nwwrap'); const cardsEl=document.getElementById('nwcards');
   if(!holds.length){ if(cardsEl) cardsEl.innerHTML=''; wrap.innerHTML=''; return; }
@@ -3055,42 +3061,43 @@ function buildNetWorth(){
     return t+`</tbody></table>`;
   };
   const allOpen=catOrder.every(c=>nwOpen.has(c)), noneOpen=catOrder.every(c=>!nwOpen.has(c));
-  /* v3.58: Area view. Assets only (no liabilities, no negative rows). Categories are laid
-     out first (biggest top-left), then each category's holdings inside its own block. */
-  const isMap=nwView==='map';
+  /* v3.60: Area view. Assets only (no liabilities, no negative groups), one block per
+     category, or per account in the By account view. Groups under 3% of assets are joined
+     into one 'Other' block. Blocks are rounded with gaps, so sizes are close, not exact. */
+  const isMap=nwArea;
   let mapHtml='', mapTiles=[];
   if(isMap){
-    const W=Math.max(280, wrap.clientWidth||900), H=W<600 ? Math.round(W*0.95) : Math.round(Math.min(520, Math.max(380, W*0.42)));
-    const ar=rows.filter(r=>!isLiab(r) && r.v>0.5);
-    const aTot=sumV(ar);
-    const cm={}; ar.forEach(r=>{ (cm[r.cat]=cm[r.cat]||[]).push(r); });
-    const cats=Object.keys(cm).map((c,i)=>({c, v:sumV(cm[c])})).sort((a,b)=>b.v-a.v);
-    cats.forEach((c,i)=>c.col=NW_MAP_COL[i%NW_MAP_COL.length]);
-    const name=r=>{ const a=r.acd && r.acd!=='\u2014' ? cap(r.live ? norm(r.acd) : r.acd) : '';
-      return a && norm(a)!==norm(r.cat) ? a : cap(r.acct); };
-    nwSquarify(cats,0,0,W,H).forEach(cb=>{
-      const kids=cm[cb.it.c].slice().sort((a,b)=>b.v-a.v);
-      nwSquarify(kids,cb.x,cb.y,cb.w,cb.h).forEach(t=>{
-        const r=t.it, p=aTot ? r.v/aTot*100 : 0, big=t.w>=70 && t.h>=44, mid=t.w>=40 && t.h>=26;
-        const fs=Math.max(10, Math.min(15, Math.sqrt(t.w*t.h)/9));
-        const pc=p.toFixed(1).replace('.',',')+'%';
-        mapTiles.push({cat:cap(r.cat), acct:cap(r.acct), nm:name(r), v:r.v, pc});
-        mapHtml+=`<div class="tm" data-i="${mapTiles.length-1}" style="left:${t.x/W*100}%;top:${t.y/H*100}%;`+
-          `width:${t.w/W*100}%;height:${t.h/H*100}%;background:${cb.it.col}">`+
-          // v3.59: small line = category + account, so two Vwce blocks on different accounts differ
-          (big ? `<span class="c">${esc(cap(r.cat))}${norm(cap(r.acct))!==norm(name(r)) ? ' \u00B7 '+esc(cap(r.acct)) : ''}</span>` : '')+
-          (mid ? `<span class="n" style="font-size:${fs.toFixed(1)}px">${esc(name(r))}</span>` : '')+
-          (big ? `<span class="v">${fmt(r.v)} \u00B7 ${pc}</span>` : '')+`</div>`;
-      });
+    const W=Math.max(280, wrap.clientWidth||900), H=W<600 ? Math.round(W*0.9) : Math.round(Math.min(460, Math.max(340, W*0.4)));
+    const ar=rows.filter(r=>!isLiab(r));
+    const gm={}; ar.forEach(r=>{ const k=byAcct ? r.acct : r.cat; (gm[k]=gm[k]||[]).push(r); });
+    let gs=Object.keys(gm).map(k=>({k, nm:cap(k), v:sumV(gm[k]), pct:byAcct ? '' : grpPct(gm[k])})).filter(g=>g.v>0.5).sort((a,b)=>b.v-a.v);
+    const aTot=gs.reduce((t,g)=>t+g.v,0);
+    const small=gs.filter(g=>g.v<aTot*0.03);
+    if(small.length>1){ gs=gs.filter(g=>g.v>=aTot*0.03);
+      gs.push({k:'', nm:'Other', v:small.reduce((t,g)=>t+g.v,0), pct:'', sub:small.map(g=>g.nm)}); }
+    gs.forEach((g,i)=>g.h=g.nm==='Other' ? 220 : NW_MAP_HUE[i%NW_MAP_HUE.length]);
+    const GAP=3;
+    nwSquarify(gs,0,0,W,H).forEach(t=>{
+      const g=t.it, w=t.w-2*GAP, h=t.h-2*GAP, p=aTot ? g.v/aTot*100 : 0, pc=p.toFixed(1).replace('.',',')+'%';
+      const sm=w<110 || h<70, vfs=Math.max(13, Math.min(26, Math.sqrt(w*h)/11));
+      const gain=g.pct ? g.pct.replace('class="cgain ','class="g ').replace(/ title="[^"]*"/,'') : '';
+      mapTiles.push({nm:g.nm, v:g.v, pc, sub:g.sub});
+      mapHtml+=`<div class="tm${sm?' sm':''}" data-i="${mapTiles.length-1}" style="--h:${g.h};left:${(t.x+GAP)/W*100}%;top:${(t.y+GAP)/H*100}%;`+
+        `width:${w/W*100}%;height:${h/H*100}%">`+
+        `<span class="n">${esc(g.nm)}</span>`+
+        (w>=60 && h>=40 ? `<span><span class="v" style="font-size:${vfs.toFixed(1)}px;display:block">${fmt(g.v)}</span>`+
+          (sm ? '' : `<span class="p">${pc}${gain}</span>`)+`</span>` : '')+`</div>`;
     });
     mapHtml=`<div class="nwmap" style="height:${H}px">${mapHtml}</div>`+
       `<div class="nwmapcap" id="nwmapcap">Total assets <b>${fmt(aTot)}</b> \u00B7 tap a block for details</div>`;
   }
   wrap.innerHTML=`<div class="nwtools">`+
-    `<span class="nwview${byAcct?' acct':''}${isMap?' map':''}" role="group" aria-label="Group by">`+
-    `<button type="button" data-nwview="cat" class="${byAcct||isMap?'':'on'}" aria-pressed="${!byAcct&&!isMap}">By category</button>`+
-    `<button type="button" data-nwview="acct" class="${byAcct?'on':''}" aria-pressed="${byAcct}">By account</button>`+
-    `<button type="button" data-nwview="map" class="${isMap?'on':''}" aria-pressed="${isMap}">Area</button></span>`+
+    `<span class="nwview${byAcct?' acct':''}" role="group" aria-label="Group by">`+
+    `<button type="button" data-nwview="cat" class="${byAcct?'':'on'}" aria-pressed="${!byAcct}">By category</button>`+
+    `<button type="button" data-nwview="acct" class="${byAcct?'on':''}" aria-pressed="${byAcct}">By account</button></span>`+
+    `<span class="nwview nwmode${isMap?' area':''}" role="group" aria-label="Show as">`+
+    `<button type="button" data-nwmode="0" class="${isMap?'':'on'}" aria-pressed="${!isMap}">Table</button>`+
+    `<button type="button" data-nwmode="1" class="${isMap?'on':''}" aria-pressed="${isMap}">Area</button></span>`+
     (isMap ? '' :
     `<button type="button" data-nwall="open"${allOpen?' disabled':''}>Expand all</button>`+
     `<button type="button" data-nwall="close"${noneOpen?' disabled':''}>Collapse all</button>`)+`</div>`+
@@ -3098,7 +3105,7 @@ function buildNetWorth(){
   holdingsWire(wrap);
   if(isMap){
     const capEl=document.getElementById('nwmapcap');
-    const line=d=>`<b>${esc(d.nm)}</b> \u00B7 ${esc(d.cat)} \u00B7 ${esc(d.acct)} \u00B7 <b>${fmt(d.v)}</b> \u00B7 ${d.pc} of assets`;
+    const line=d=>`<b>${esc(d.nm)}</b> \u00B7 <b>${fmt(d.v)}</b> \u00B7 ${d.pc} of assets`+(d.sub ? ' \u00B7 '+esc(d.sub.join(', ')) : '');
     wrap.querySelectorAll('.nwmap .tm').forEach(el=>{
       const d=mapTiles[+el.getAttribute('data-i')];
       el.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') showTip(e,line(d)); });
@@ -3127,7 +3134,16 @@ function buildNetWorth(){
     const v=b.getAttribute('data-nwview'); if(v===nwView) return;
     nwView=v; try{ localStorage.setItem('fs2-nwview-v1', v); }catch(e){}
     // v3.45: slide the thumb first, redraw the tables once it has moved
-    const sw=b.parentNode; sw.classList.toggle('acct', v==='acct'); sw.classList.toggle('map', v==='map');
+    const sw=b.parentNode; sw.classList.toggle('acct', v==='acct');
+    sw.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+    setTimeout(buildNetWorth, 200);
+  }));
+  // v3.60: Table | Area switch (saved on this device)
+  wrap.querySelectorAll('button[data-nwmode]').forEach(b=>b.addEventListener('click',()=>{
+    const v=b.getAttribute('data-nwmode')==='1'; if(v===nwArea) return;
+    nwArea=v; try{ localStorage.setItem('fs2-nwmap-v1', v?'1':'0');
+      if(localStorage.getItem('fs2-nwview-v1')==='map') localStorage.setItem('fs2-nwview-v1','cat'); }catch(e){}
+    const sw=b.parentNode; sw.classList.toggle('area', v);
     sw.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
     setTimeout(buildNetWorth, 200);
   }));
