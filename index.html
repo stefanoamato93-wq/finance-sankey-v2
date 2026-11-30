@@ -1625,7 +1625,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.62';
+const APP_VER='v3.63';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -3075,13 +3075,13 @@ function buildNetWorth(){
     /* v3.61: only groups under 1% are joined into 'Other' (and only when 2+), and block size
        is the real value with a 2,5% floor (v3.62), so small ones keep room for their labels.
        The numbers on the blocks stay the real ones. */
-    const small=gs.filter(g=>g.v<aTot*0.01);
-    if(small.length>1){ gs=gs.filter(g=>g.v>=aTot*0.01);
+    const small=gs.filter(g=>g.v<aTot*0.003);   // v3.63: Other only under 0,3%
+    if(small.length>1){ gs=gs.filter(g=>g.v>=aTot*0.003);
       gs.push({k:'', nm:'Other', v:small.reduce((t,g)=>t+g.v,0), pct:'', sub:small.map(g=>g.nm)}); }
     gs.forEach((g,i)=>{ g.h=g.nm==='Other' ? 220 : NW_MAP_HUE[i%NW_MAP_HUE.length]; g.real=g.v; });
     const GAP=3;
     // v3.62: real size, but no block below 2,5% of the area so its label still fits
-    nwSquarify(gs.map(g=>({g, v:Math.max(g.real, aTot*0.025)})),0,0,W,H).forEach(t0=>{
+    nwSquarify(gs.map(g=>({g, v:Math.max(g.real, aTot*0.008)})),0,0,W,H)   /* v3.63: floor 0,8% (was 2,5%) */.forEach(t0=>{
       const t={...t0, it:t0.it.g};
       const g=t.it, w=t.w-2*GAP, h=t.h-2*GAP, p=aTot ? g.real/aTot*100 : 0, pc=p.toFixed(1).replace('.',',')+'%';
       const sm=w<110 || h<70, vfs=Math.max(13, Math.min(26, Math.sqrt(w*h)/11));
@@ -3089,7 +3089,8 @@ function buildNetWorth(){
       mapTiles.push({nm:g.nm, v:g.v, pc, sub:g.sub});
       mapHtml+=`<div class="tm${sm?' sm':''}" data-i="${mapTiles.length-1}" style="--h:${g.h};left:${(t.x+GAP)/W*100}%;top:${(t.y+GAP)/H*100}%;`+
         `width:${w/W*100}%;height:${h/H*100}%">`+
-        `<span class="n">${esc(g.nm)}</span>`+
+        // v3.63: a name too wide for its block becomes its initials (Emergency Fund = E.F.)
+        `<span class="n">${esc(g.nm.length*7.2 > w-14 && /\s/.test(g.nm.trim()) ? g.nm.trim().split(/\s+/).map(x=>x[0].toUpperCase()+'.').join('') : g.nm)}</span>`+
         (w>=60 && h>=40 ? `<span><span class="v" style="font-size:${vfs.toFixed(1)}px;display:block">${fmt(g.v)}</span>`+
           (h>=56 ? `<span class="p">${pc}${sm ? '' : gain}</span>` : '')+`</span>` : '')+`</div>`;
     });
