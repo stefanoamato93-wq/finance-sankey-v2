@@ -1621,7 +1621,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.58';
+const APP_VER='v3.59';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -3077,7 +3077,8 @@ function buildNetWorth(){
         mapTiles.push({cat:cap(r.cat), acct:cap(r.acct), nm:name(r), v:r.v, pc});
         mapHtml+=`<div class="tm" data-i="${mapTiles.length-1}" style="left:${t.x/W*100}%;top:${t.y/H*100}%;`+
           `width:${t.w/W*100}%;height:${t.h/H*100}%;background:${cb.it.col}">`+
-          (big ? `<span class="c">${esc(cap(r.cat))}</span>` : '')+
+          // v3.59: small line = category + account, so two Vwce blocks on different accounts differ
+          (big ? `<span class="c">${esc(cap(r.cat))}${norm(cap(r.acct))!==norm(name(r)) ? ' \u00B7 '+esc(cap(r.acct)) : ''}</span>` : '')+
           (mid ? `<span class="n" style="font-size:${fs.toFixed(1)}px">${esc(name(r))}</span>` : '')+
           (big ? `<span class="v">${fmt(r.v)} \u00B7 ${pc}</span>` : '')+`</div>`;
       });

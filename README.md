@@ -413,6 +413,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.59 (30 Nov 2026) - Area labels:** the small line of a block shows category + account (e.g. Stocks · Directa).
 - **v3.58 (30 Nov 2026) - Net Worth Area view:** By category | By account | **Area** pill; Area draws a
   treemap of the assets (category blocks, holdings inside, size = value, tap for details).
 - **v3.57 (30 Nov 2026) - Next vests uses actuals:** a vest month that already has real Work income > STOCKS
