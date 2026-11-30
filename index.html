@@ -550,12 +550,27 @@
 .nw .acd .again.pos{color:#7fd0a3;}
 .nw .acd .again.neg{color:#ff8a8a;}
 /* v3.45: pill toggle with a sliding thumb */
-.nwtools .nwview{position:relative; display:inline-grid; grid-template-columns:1fr 1fr; margin-right:auto;
+.nwtools .nwview{position:relative; display:inline-grid; grid-template-columns:1fr 1fr 1fr; margin-right:auto;
   padding:3px; background:#0f1626; border:1px solid var(--grid); border-radius:999px;}
-.nwtools .nwview::before{content:''; position:absolute; top:3px; bottom:3px; left:3px; width:calc(50% - 3px);
+.nwtools .nwview::before{content:''; position:absolute; top:3px; bottom:3px; left:3px; width:calc((100% - 6px) / 3);
   border-radius:999px; background:#7fd0a3; box-shadow:0 1px 6px rgba(127,208,163,.35);
   transition:transform .22s ease;}
 .nwtools .nwview.acct::before{transform:translateX(100%);}
+.nwtools .nwview.map::before{transform:translateX(200%);}
+/* v3.58: Area view = treemap of the assets (tile size = value), coloured by category */
+.nwmap{position:relative; width:100%; border-radius:10px; overflow:hidden; background:#0b1220; margin:0 0 8px;}
+.nwmap .tm{position:absolute; box-sizing:border-box; border:1px solid #0b1220; overflow:hidden; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  color:#0b1220; padding:2px 4px; line-height:1.2;}
+.nwmap .tm:hover{filter:brightness(1.08);}
+.nwmap .tm.sel{outline:2px solid #fff; outline-offset:-3px;}
+.nwmap .tm .c{font-size:10px; opacity:.7;}
+.nwmap .tm .n{font-weight:600;}
+.nwmap .tm .v{font-size:11px; opacity:.85;}
+.nwmap .tm .n, .nwmap .tm .c{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.nwmapcap{min-height:18px; font-size:12px; color:var(--muted); margin:0 2px 10px;}
+.nwmapcap b{color:var(--ink);}
+@media (max-width:760px){ .nwmap .tm .c{font-size:9px;} .nwmap .tm .v{font-size:10px;} }
 .nwtools .nwview button{position:relative; z-index:1; background:transparent; border:0; border-radius:999px;
   padding:5px 14px; color:#9aa6bd; font-weight:500; white-space:nowrap; transition:color .22s ease;}
 .nwtools .nwview button:hover{background:transparent; color:var(--ink);}
@@ -1606,7 +1621,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.57';
+const APP_VER='v3.58';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -2743,7 +2758,29 @@ let nwOpen=new Set();
 let nwDetOpen=new Set();   // CREDITS / DEBTS account rows whose DETAIL lines are open
 /* v3.43 (27 Nov 2026): Net Worth tables grouped by category ('cat') or by account ('acct'),
    saved on this device only */
-let nwView=(()=>{ try{ return localStorage.getItem('fs2-nwview-v1')==='acct' ? 'acct' : 'cat'; }catch(e){ return 'cat'; } })();
+let nwView=(()=>{ try{ const v=localStorage.getItem('fs2-nwview-v1'); return v==='acct'||v==='map' ? v : 'cat'; }catch(e){ return 'cat'; } })();
+/* v3.58: squarified treemap. items = [{v>0,...}] sorted high -> low; returns [{it,x,y,w,h}] in px */
+function nwSquarify(items,x,y,w,h){
+  const out=[]; const tot=items.reduce((s,i)=>s+i.v,0); if(!(tot>0)||w<=0||h<=0) return out;
+  let rest=items.map(i=>({i, a:i.v/tot*w*h}));
+  const worst=(row,s)=>{ let sum=0,mx=0,mn=Infinity; row.forEach(r=>{ sum+=r.a; mx=Math.max(mx,r.a); mn=Math.min(mn,r.a); });
+    const s2=s*s, q=sum*sum; return Math.max(s2*mx/q, q/(s2*mn)); };
+  while(rest.length){
+    const s=Math.min(w,h); const row=[rest[0]]; let k=1;
+    while(k<rest.length && worst([...row,rest[k]],s)<=worst(row,s)){ row.push(rest[k]); k++; }
+    const sum=row.reduce((t,r)=>t+r.a,0);
+    if(k>=rest.length){   // last row fills what is left (no rounding gaps)
+      if(w>=h){ let yy=y; row.forEach(r=>{ const rh=r.a/sum*h; out.push({it:r.i,x,y:yy,w,h:rh}); yy+=rh; }); }
+      else    { let xx=x; row.forEach(r=>{ const rw=r.a/sum*w; out.push({it:r.i,x:xx,y,w:rw,h}); xx+=rw; }); }
+      break;
+    }
+    if(w>=h){ const cw=sum/h; let yy=y; row.forEach(r=>{ const rh=r.a/cw; out.push({it:r.i,x,y:yy,w:cw,h:rh}); yy+=rh; }); x+=cw; w-=cw; }
+    else    { const rh=sum/w; let xx=x; row.forEach(r=>{ const rw=r.a/rh; out.push({it:r.i,x:xx,y,w:rw,h:rh}); xx+=rw; }); y+=rh; h-=rh; }
+    rest=rest.slice(k);
+  }
+  return out;
+}
+const NW_MAP_COL=['#f6c58f','#f3e08a','#b9e4a0','#9fd8e8','#c3b8f0','#f2a9c4','#a8e0c8','#e8c8a0','#b0c4f5','#f0b8a0','#d6e8a0','#c9d3e0'];
 function buildNetWorth(){
   const holds=NWHOLD; const wrap=document.getElementById('nwwrap'); const cardsEl=document.getElementById('nwcards');
   if(!holds.length){ if(cardsEl) cardsEl.innerHTML=''; wrap.innerHTML=''; return; }
@@ -3018,14 +3055,57 @@ function buildNetWorth(){
     return t+`</tbody></table>`;
   };
   const allOpen=catOrder.every(c=>nwOpen.has(c)), noneOpen=catOrder.every(c=>!nwOpen.has(c));
+  /* v3.58: Area view. Assets only (no liabilities, no negative rows). Categories are laid
+     out first (biggest top-left), then each category's holdings inside its own block. */
+  const isMap=nwView==='map';
+  let mapHtml='', mapTiles=[];
+  if(isMap){
+    const W=Math.max(280, wrap.clientWidth||900), H=W<600 ? Math.round(W*0.95) : Math.round(Math.min(520, Math.max(380, W*0.42)));
+    const ar=rows.filter(r=>!isLiab(r) && r.v>0.5);
+    const aTot=sumV(ar);
+    const cm={}; ar.forEach(r=>{ (cm[r.cat]=cm[r.cat]||[]).push(r); });
+    const cats=Object.keys(cm).map((c,i)=>({c, v:sumV(cm[c])})).sort((a,b)=>b.v-a.v);
+    cats.forEach((c,i)=>c.col=NW_MAP_COL[i%NW_MAP_COL.length]);
+    const name=r=>{ const a=r.acd && r.acd!=='\u2014' ? cap(r.live ? norm(r.acd) : r.acd) : '';
+      return a && norm(a)!==norm(r.cat) ? a : cap(r.acct); };
+    nwSquarify(cats,0,0,W,H).forEach(cb=>{
+      const kids=cm[cb.it.c].slice().sort((a,b)=>b.v-a.v);
+      nwSquarify(kids,cb.x,cb.y,cb.w,cb.h).forEach(t=>{
+        const r=t.it, p=aTot ? r.v/aTot*100 : 0, big=t.w>=70 && t.h>=44, mid=t.w>=40 && t.h>=26;
+        const fs=Math.max(10, Math.min(15, Math.sqrt(t.w*t.h)/9));
+        const pc=p.toFixed(1).replace('.',',')+'%';
+        mapTiles.push({cat:cap(r.cat), acct:cap(r.acct), nm:name(r), v:r.v, pc});
+        mapHtml+=`<div class="tm" data-i="${mapTiles.length-1}" style="left:${t.x/W*100}%;top:${t.y/H*100}%;`+
+          `width:${t.w/W*100}%;height:${t.h/H*100}%;background:${cb.it.col}">`+
+          (big ? `<span class="c">${esc(cap(r.cat))}</span>` : '')+
+          (mid ? `<span class="n" style="font-size:${fs.toFixed(1)}px">${esc(name(r))}</span>` : '')+
+          (big ? `<span class="v">${fmt(r.v)} \u00B7 ${pc}</span>` : '')+`</div>`;
+      });
+    });
+    mapHtml=`<div class="nwmap" style="height:${H}px">${mapHtml}</div>`+
+      `<div class="nwmapcap" id="nwmapcap">Total assets <b>${fmt(aTot)}</b> \u00B7 tap a block for details</div>`;
+  }
   wrap.innerHTML=`<div class="nwtools">`+
-    `<span class="nwview${byAcct?' acct':''}" role="group" aria-label="Group by">`+
-    `<button type="button" data-nwview="cat" class="${byAcct?'':'on'}" aria-pressed="${!byAcct}">By category</button>`+
-    `<button type="button" data-nwview="acct" class="${byAcct?'on':''}" aria-pressed="${byAcct}">By account</button></span>`+
+    `<span class="nwview${byAcct?' acct':''}${isMap?' map':''}" role="group" aria-label="Group by">`+
+    `<button type="button" data-nwview="cat" class="${byAcct||isMap?'':'on'}" aria-pressed="${!byAcct&&!isMap}">By category</button>`+
+    `<button type="button" data-nwview="acct" class="${byAcct?'on':''}" aria-pressed="${byAcct}">By account</button>`+
+    `<button type="button" data-nwview="map" class="${isMap?'on':''}" aria-pressed="${isMap}">Area</button></span>`+
+    (isMap ? '' :
     `<button type="button" data-nwall="open"${allOpen?' disabled':''}>Expand all</button>`+
-    `<button type="button" data-nwall="close"${noneOpen?' disabled':''}>Collapse all</button></div>`+
-    `<div class="nwgrid">`+table('Assets','assets',A)+table('Liabilities','liab',L)+`</div>`+holdingsBox(esc, px);
+    `<button type="button" data-nwall="close"${noneOpen?' disabled':''}>Collapse all</button>`)+`</div>`+
+    (isMap ? mapHtml : `<div class="nwgrid">`+table('Assets','assets',A)+table('Liabilities','liab',L)+`</div>`)+holdingsBox(esc, px);
   holdingsWire(wrap);
+  if(isMap){
+    const capEl=document.getElementById('nwmapcap');
+    const line=d=>`<b>${esc(d.nm)}</b> \u00B7 ${esc(d.cat)} \u00B7 ${esc(d.acct)} \u00B7 <b>${fmt(d.v)}</b> \u00B7 ${d.pc} of assets`;
+    wrap.querySelectorAll('.nwmap .tm').forEach(el=>{
+      const d=mapTiles[+el.getAttribute('data-i')];
+      el.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') showTip(e,line(d)); });
+      el.addEventListener('mouseleave',hideTip);
+      el.addEventListener('click',()=>{ wrap.querySelectorAll('.nwmap .tm.sel').forEach(x=>x.classList.remove('sel'));
+        el.classList.add('sel'); if(capEl) capEl.innerHTML=line(d); });
+    });
+  }
   nwFitLive();
   // expand / collapse a category (click or keyboard), then re-render off nwOpen
   const toggleCat=cat=>{ if(nwOpen.has(cat)) nwOpen.delete(cat); else nwOpen.add(cat); buildNetWorth(); };
@@ -3046,7 +3126,7 @@ function buildNetWorth(){
     const v=b.getAttribute('data-nwview'); if(v===nwView) return;
     nwView=v; try{ localStorage.setItem('fs2-nwview-v1', v); }catch(e){}
     // v3.45: slide the thumb first, redraw the tables once it has moved
-    const sw=b.parentNode; sw.classList.toggle('acct', v==='acct');
+    const sw=b.parentNode; sw.classList.toggle('acct', v==='acct'); sw.classList.toggle('map', v==='map');
     sw.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
     setTimeout(buildNetWorth, 200);
   }));
