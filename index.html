@@ -1625,7 +1625,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.60';
+const APP_VER='v3.61';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -3062,7 +3062,7 @@ function buildNetWorth(){
   };
   const allOpen=catOrder.every(c=>nwOpen.has(c)), noneOpen=catOrder.every(c=>!nwOpen.has(c));
   /* v3.60: Area view. Assets only (no liabilities, no negative groups), one block per
-     category, or per account in the By account view. Groups under 3% of assets are joined
+     category, or per account in the By account view. Groups under 1% of assets are joined
      into one 'Other' block. Blocks are rounded with gaps, so sizes are close, not exact. */
   const isMap=nwArea;
   let mapHtml='', mapTiles=[];
@@ -3072,13 +3072,17 @@ function buildNetWorth(){
     const gm={}; ar.forEach(r=>{ const k=byAcct ? r.acct : r.cat; (gm[k]=gm[k]||[]).push(r); });
     let gs=Object.keys(gm).map(k=>({k, nm:cap(k), v:sumV(gm[k]), pct:byAcct ? '' : grpPct(gm[k])})).filter(g=>g.v>0.5).sort((a,b)=>b.v-a.v);
     const aTot=gs.reduce((t,g)=>t+g.v,0);
-    const small=gs.filter(g=>g.v<aTot*0.03);
-    if(small.length>1){ gs=gs.filter(g=>g.v>=aTot*0.03);
+    /* v3.61: only groups under 1% are joined into 'Other' (and only when 2+), and block size
+       uses value^0.6, so big groups shrink a bit and small ones get room for their labels.
+       The numbers on the blocks stay the real ones. */
+    const small=gs.filter(g=>g.v<aTot*0.01);
+    if(small.length>1){ gs=gs.filter(g=>g.v>=aTot*0.01);
       gs.push({k:'', nm:'Other', v:small.reduce((t,g)=>t+g.v,0), pct:'', sub:small.map(g=>g.nm)}); }
-    gs.forEach((g,i)=>g.h=g.nm==='Other' ? 220 : NW_MAP_HUE[i%NW_MAP_HUE.length]);
+    gs.forEach((g,i)=>{ g.h=g.nm==='Other' ? 220 : NW_MAP_HUE[i%NW_MAP_HUE.length]; g.real=g.v; });
     const GAP=3;
-    nwSquarify(gs,0,0,W,H).forEach(t=>{
-      const g=t.it, w=t.w-2*GAP, h=t.h-2*GAP, p=aTot ? g.v/aTot*100 : 0, pc=p.toFixed(1).replace('.',',')+'%';
+    nwSquarify(gs.map(g=>({g, v:Math.pow(g.real,0.6)})),0,0,W,H).forEach(t0=>{
+      const t={...t0, it:t0.it.g};
+      const g=t.it, w=t.w-2*GAP, h=t.h-2*GAP, p=aTot ? g.real/aTot*100 : 0, pc=p.toFixed(1).replace('.',',')+'%';
       const sm=w<110 || h<70, vfs=Math.max(13, Math.min(26, Math.sqrt(w*h)/11));
       const gain=g.pct ? g.pct.replace('class="cgain ','class="g ').replace(/ title="[^"]*"/,'') : '';
       mapTiles.push({nm:g.nm, v:g.v, pc, sub:g.sub});
@@ -3086,7 +3090,7 @@ function buildNetWorth(){
         `width:${w/W*100}%;height:${h/H*100}%">`+
         `<span class="n">${esc(g.nm)}</span>`+
         (w>=60 && h>=40 ? `<span><span class="v" style="font-size:${vfs.toFixed(1)}px;display:block">${fmt(g.v)}</span>`+
-          (sm ? '' : `<span class="p">${pc}${gain}</span>`)+`</span>` : '')+`</div>`;
+          (h>=56 ? `<span class="p">${pc}${sm ? '' : gain}</span>` : '')+`</span>` : '')+`</div>`;
     });
     mapHtml=`<div class="nwmap" style="height:${H}px">${mapHtml}</div>`+
       `<div class="nwmapcap" id="nwmapcap">Total assets <b>${fmt(aTot)}</b> \u00B7 tap a block for details</div>`;
