@@ -411,6 +411,14 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.54 (30 Nov 2026) - vest dates and planned vests:** each vest row in Options / Settings
+  > Forecast settings picks its date with two dropdowns, month (Jan-Dec, `data-fc="vdm"`) and
+  year (from last year, or the oldest vest, to the plan's end year, `vdy`). The old
+  `<input type="month">` could not be changed on every browser. **Add a planned vest (not yet
+  assigned)** (`addpvest`) adds a row stored as `{date, shares, planned:true}` for a grant not
+  given yet: italic, with a dashed "planned" tag. It counts like any other vest (shares x AMZN
+  price x part kept) in the Plan, Trends, Net Worth "Next vests" chip and FIRE; set its month,
+  year and expected shares, remove it with ✕. `fcNorm()` keeps the `planned` flag.
 - **v3.42 (27 Nov 2026) - XEON:** the Emergency Fund at DIRECTA is the ETF XEON (LU0290358497). `renX()` turns asset EMERGENCY FUND on DIRECTA into XEON (rows via `renRow()`, renamed by `renAutoFix()` on the first open; Shares held; live cache); the group stays EMERGENCY FUND. So it shows like the stocks: "LIVE · XEON · shares × price". Live holdings show their ticker in capitals (XEON, VWCE).
 - **v3.41 (27 Nov 2026):** Net Worth group rows drop the CSS ALL CAPS, so they read in Title Case ("Pension Fund"). The rename ran at 09:28: 636 of 12,515 rows in 61 months, Net Worth per group unchanged (book 471.246,21 before and after), `holdingsj` and `listsj` updated, 0 rows left.
 - **v3.40 (27 Nov 2026) - account and group rename:** names change in the data and on screen.
