@@ -413,6 +413,8 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.57 (30 Nov 2026) - Next vests uses actuals:** a vest month that already has real Work income > STOCKS
+  (from `PV_REAL` or DATA) counts as taken and is left out of the Net Worth Next vests chip.
 - **v3.56 (30 Nov 2026) - Trends Reset:** `#cfReset` pill before Exclude sets cfRoll/cfFire off,
   cfDrill/cfR0/cfR1 null, cfWinN 12, clears cfOff and closes the list, then cfPick('') (Overview).
   Net Worth **Next vests (net)** chip now counts only assigned vests (rows with `planned:true` left out).
