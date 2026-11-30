@@ -1396,6 +1396,7 @@
     <span class="pills" id="cfBackWrap" style="display:none"><button type="button" class="pill on" id="cfBack" title="Back to all years (Esc)">&lsaquo; Year</button><button type="button" class="pill" id="cfPrevM" title="One month back" aria-label="One month back">&lsaquo;</button><button type="button" class="pill" id="cfNextM" title="One month on" aria-label="One month on">&rsaquo;</button></span>
     <span class="tgslot"></span>
     <!-- R12M: rolling 12-month stacked areas instead of the yearly bars -->
+    <span class="pills"><button type="button" class="pill" id="cfReset" title="Back to the standard view: all years, Overview, no R12M, no FIRE line, nothing excluded">&#8634; Reset</button></span>
     <span class="pills"><button type="button" class="pill" id="cfOffBtn" aria-expanded="false" aria-controls="cfOffBox" title="Leave labels, categories or details out of this chart">Exclude<span id="cfOffCnt"></span></button></span>
     <span class="pills"><label class="pill" title="Rolling 12 months, one point per month"><input type="checkbox" id="cfRoll">R12M</label><label class="pill" title="Dotted line at the FIRE minimum save (total savings % to keep)"><input type="checkbox" id="cfFire">FIRE</label></span>
   </div>
@@ -1605,7 +1606,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.55';
+const APP_VER='v3.56';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -2889,7 +2890,8 @@ function buildNetWorth(){
   const inv = GAINS.n ? invChip('This month',GAINS.m)+invChip('This year',GAINS.y)+invChip('All time',GAINS.a) : '';
   // 4 Nov 2026: next Amazon vests = shares still to vest (this month on) x live AMZN EUR price;
   // % = AMZN price change since the last close before the 1st of this month
-  const vsh=(()=>{ try{ return fcGet().rsu.filter(x=>ymMi(x.date)>=nowMi).reduce((s,x)=>s+x.shares,0); }catch(e){ return 0; } })();
+  // v3.56: only vests already assigned (planned:true = grant not given yet, left out here)
+  const vsh=(()=>{ try{ return fcGet().rsu.filter(x=>!x.planned && ymMi(x.date)>=nowMi).reduce((s,x)=>s+x.shares,0); }catch(e){ return 0; } })();
   const vpx=amznPrice(), vm0=amznMonthBase(nowMi);
   const vpc=vpx>0 && vm0>0 ? vpx/vm0-1 : null;
   /* NET (4 Nov 2026): x the share kept after tax (Forecast settings "Stock kept after tax"), as the plan's RSU line */
@@ -7853,6 +7855,15 @@ function initControlsOnce(){
       cfR0=a; cfR1=b;   // one range for both views: kept when R12M is switched on or off
       if(!cfRoll) cfSetMonthRange(a, b);
       cfTipKey=null; hideTip(); renderCashBars(); }); });
+
+  /* Reset (30 Nov 2026): back to the standard Trends view: yearly bars, Overview,
+     R12M and FIRE off, From / To cleared, nothing excluded, Exclude list closed */
+  document.getElementById('cfReset').addEventListener('click',e=>{ e.stopPropagation();
+    cfRoll=false; document.getElementById('cfRoll').checked=false;
+    cfFire=false; document.getElementById('cfFire').checked=false; try{ localStorage.setItem('fs2-cf-fire-v1','0'); }catch(x){}
+    cfDrill=null; cfDrillS=null; cfR0=null; cfR1=null; cfWinN=12; try{ localStorage.setItem('cfWin','12'); }catch(x){}
+    cfOff.clear(); cfOffSave(); cfOffOpen=false; cfOffOpenL.clear(); renderCfOff();
+    cfTipKey=null; syncCfDrill(); cfPick(''); });
   /* Exclude list (8 Nov 2026): the button opens / closes it; a tick change redraws the chart */
   document.getElementById('cfOffBtn').addEventListener('click',e=>{ e.stopPropagation(); cfOffOpen=!cfOffOpen; renderCfOff(); });
   { const bx=document.getElementById('cfOffBox');

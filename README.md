@@ -54,6 +54,8 @@ Update this README in the same commit as each change. `git log` has the one-line
   - Bars stack by labels / details like R12M when an entry is picked (v2.47); a tapped month
     opens its own detail, plan for planned months (v2.48).
   - Exclude checklist for labels, categories and details (v2.58).
+  - **&#8634; Reset** pill next to Exclude (v3.56): back to the standard view (all years,
+    Overview, R12M and FIRE off, From / To cleared, nothing excluded).
   - **Range (v2.59-v2.64):** tapping a year shows only that year, Jan-Dec (or to the last month
     with data). **From / To** = year + month drop-downs, shared by month bars and R12M and kept
     when R12M is switched on or off. Max 144 months: if wider, To stays and From moves up.
@@ -411,6 +413,9 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.56 (30 Nov 2026) - Trends Reset:** `#cfReset` pill before Exclude sets cfRoll/cfFire off,
+  cfDrill/cfR0/cfR1 null, cfWinN 12, clears cfOff and closes the list, then cfPick('') (Overview).
+  Net Worth **Next vests (net)** chip now counts only assigned vests (rows with `planned:true` left out).
 - **v3.55 (30 Nov 2026) - laptop Options panel wider:** 780px (was 460px, capped at the
   window width), buttons in 3 columns, no sideways scroll on the panel; the savings-targets
   and vest tables keep their cells on one line ("20,0 %") and scroll inside their own box
