@@ -413,6 +413,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.65 (30 Nov 2026) - Area short names:** a one-word name that does not fit ends with a dot (Oth., Spl.).
 - **v3.64 (30 Nov 2026) - Area fixes:** both views draw only positive asset rows, so By category and By account totals match; negative rows (e.g. a credit card) are listed under the map with the net total as in the table. On a phone the minimum block is ~47x47 px; tiny blocks show only a short name (`nwShort()`: initials, else first letters) and no value.
 - **v3.63 (30 Nov 2026) - Area closer to real:** minimum block 0,8% (was 2,5%), Other only under 0,3%; a name too wide for its block shows its initials (Emergency Fund = E.F.).
 - **v3.62 (30 Nov 2026) - Area sizes:** blocks use the real value again, with a 2,5% minimum so small labels fit.
