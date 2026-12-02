@@ -467,6 +467,8 @@
   .nwrbtn{background:none; border:0; color:var(--muted); line-height:0; padding:0 0 0 6px;
           cursor:pointer; opacity:.6; vertical-align:-1px; touch-action:manipulation;}
   .nwrbtn svg{display:block;}
+  /* v3.68: % toggle (return on money invested) next to the dates button */
+  .nwrbtn.nwpbtn{font-size:11px; font-weight:800; line-height:1; padding:0 0 0 8px; font-family:inherit; vertical-align:0;}
   .nwrbtn:hover,.nwrbtn.on{opacity:1; color:#f2c46d;}
   .nwrng{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px; font-size:11px;}
   .nwrng[hidden]{display:none;}
@@ -1627,7 +1629,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.67';
+const APP_VER='v3.68';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -2886,6 +2888,26 @@ function buildNetWorth(){
   const pinFut=[]; { let q=putIn.length ? putIn[putIn.length-1] : 0;
     for(let k=0;k<fut.length;k++){ q+=smap[cur+1+k]||0; pinFut.push(q); } }
   const pinW=putIn.concat(pinFut).slice(ia, ib+1);
+  /* 2 Dec 2026 (v3.68): % toggle = return on money put in, month by month, for the invested
+     holdings only (same set as nwGains: VARIABLE or with APPRECIATION rows).
+     % = (value - money put in) / money put in. It starts at the first month with a gain or
+     loss; the last point is the "All time" chip (live prices). Past months only. */
+  const NWP=nwPctGet();
+  const pctPts=[];
+  { const vB={}, iB={}; let v=0, b=0, go=false;
+    holds.forEach(h=>{ if(!h.inflow || !(h.vary==='VARIABLE' || h.appr)) return;
+      for(const k in h.flows) vB[k]=(vB[k]||0)+h.flows[k];
+      for(const k in h.inflow) iB[k]=(iB[k]||0)+h.inflow[k]; });
+    for(const k in vB) if(+k<s0) v+=vB[k];
+    for(const k in iB) if(+k<s0) b+=iB[k];
+    for(let mi=s0; mi<=cur; mi++){ v+=vB[mi]||0; b+=iB[mi]||0;
+      if(!go && b>=1000 && Math.abs(v-b)>=1) go=true;
+      if(go && b>=1000 && mi>=wA && mi<=wB) pctPts.push({mi, g:v-b, b, p:(v-b)/b}); }
+    const L=pctPts[pctPts.length-1];
+    if(L && L.mi===cur && GAINS.n && GAINS.a[1]) { L.g=GAINS.a[0]; L.p=GAINS.a[1]; L.b=L.g/L.p; }
+  }
+  const pctOn = NWP && pctPts.length>1;
+  let PC=null;   // scale of the % chart, for the scrubber
   const mLab=mi=>MONTHS[mi%12]+' '+Math.floor(mi/12);
   const hhmm=t=>{ const d=new Date(t); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
   const spin = liveBusy ? '<i class="lvspin" title="Loading prices" aria-label="Loading prices"></i>' : '';
@@ -2894,6 +2916,25 @@ function buildNetWorth(){
   const rng=hasPin ? all.concat(pinW) : all;
   const SW=300,SH=60,SP=3, smn=Math.min(0,...rng), smx=Math.max(...rng), srg=(smx-smn)||1;
   const yOf=v=> SP+(SH-2*SP)*(1-(v-smn)/srg);              // viewBox y of a value
+  const rBtn=`<button type="button" class="nwrbtn${NWR.a!=null||NWR.b!=null?' on':''}" id="nwrBtn" title="Chart dates" aria-label="Chart dates"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7h12M5.5 1.5v3M10.5 1.5v3"/></svg></button>`;
+  const pBtn=`<button type="button" class="nwrbtn nwpbtn${NWP?' on':''}" id="nwpBtn" title="Return % on money invested" aria-label="Return percent" aria-pressed="${NWP?'true':'false'}">%</button>`;
+  const pctSpark=()=>{
+    const n=pctPts.length, m0=pctPts[0].mi, span=(pctPts[n-1].mi-m0)||1;
+    const ps=pctPts.map(q=>q.p), pmn=Math.min(0,...ps), pmx=Math.max(0,...ps), prg=(pmx-pmn)||1;
+    PC={m0, span, pmn, prg};
+    const X=q=>((q.mi-m0)/span*SW).toFixed(1), Y=p=>(SP+(SH-2*SP)*(1-(p-pmn)/prg)).toFixed(1);
+    const line=pctPts.map(q=>X(q)+','+Y(q.p)).join(' '), y0=Y(0);
+    return `<div class="sparkbox" id="sparkbox" title="Drag to see the return of each month">`+
+      `<svg class="spark" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" aria-hidden="true">`+
+      `<defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0a3" stop-opacity=".35"/>`+
+      `<stop offset="1" stop-color="#7fd0a3" stop-opacity="0"/></linearGradient></defs>`+
+      `<line x1="0" y1="${y0}" x2="${SW}" y2="${y0}" stroke="#9aa6bd" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>`+
+      `<polygon points="0,${y0} ${line} ${SW},${y0}" fill="url(#nwg)"/>`+
+      `<polyline points="${line}" fill="none" stroke="#7fd0a3" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`+
+      `</svg><div class="scrubline" id="scrubline"></div><div class="scrubdot" id="scrubdot"></div></div>`+
+      `<div class="sparklab"><span>${mLab(m0)}</span><span class="scrubval" id="scrubval"></span>`+
+      `<span>${mLab(pctPts[n-1].mi)} \u00b7 return on invested${pBtn}${rBtn}</span></div>`;
+  };
   if(all.length>1){
     const xOf=i=> (i/(all.length-1)*SW).toFixed(1);
     const pts=all.slice(0,P).map((v,i)=>[xOf(i),yOf(v).toFixed(1)]);
@@ -2905,7 +2946,7 @@ function buildNetWorth(){
     const pline=hasPin && P ? pinW.slice(0,P).map((v,i)=>pXY(i)).join(' ') : '';
     const pfline=hasPin && futW ? (P ? [pXY(P-1)] : []).concat(pinW.slice(P).map((v,j)=>pXY(P+j))).join(' ') : '';
     // .sparkbox carries the scrubber: hover / drag shows the net worth of that month
-    spark=`<div class="sparkbox" id="sparkbox" title="Drag to see past net worth and the forecast">`+
+    spark=pctOn ? pctSpark() : `<div class="sparkbox" id="sparkbox" title="Drag to see past net worth and the forecast">`+
       `<svg class="spark" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" aria-hidden="true">`+
       `<defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0a3" stop-opacity=".35"/>`+
       `<stop offset="1" stop-color="#7fd0a3" stop-opacity="0"/></linearGradient></defs>`+
@@ -2922,7 +2963,7 @@ function buildNetWorth(){
       (hasPin ? `<div class="scrubdot pin" id="scrubdot2"></div>` : '')+`</div>`+
       `<div class="sparklab"><span>${mLab(wA)}</span><span class="scrubval" id="scrubval"></span>`+
       `<span>${futW ? (P ? mLab(cur)+' \u2192 ' : '')+'<i>'+mLab(wB)+' forecast</i>' : mLab(wB)}`+
-      `<button type="button" class="nwrbtn${NWR.a!=null||NWR.b!=null?' on':''}" id="nwrBtn" title="Chart dates" aria-label="Chart dates"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7h12M5.5 1.5v3M10.5 1.5v3"/></svg></button></span></div>`;
+      `${pctPts.length>1 ? pBtn : ''}${rBtn}</span></div>`;
     // ⚙ panel: From / To as month + year dropdowns, Reset = whole history to the forecast end
     const y0=Math.floor(s0/12), y1=Math.floor(lastMi/12);
     const msel=(id,mi)=>`<select id="${id}m">${MONTHS.map((m,k)=>`<option value="${k}"${k===mi%12?' selected':''}>${m}</option>`).join('')}</select>`;
@@ -2966,6 +3007,13 @@ function buildNetWorth(){
     const ln=document.getElementById('scrubline'), dot=document.getElementById('scrubdot'), val=document.getElementById('scrubval');
     const show=x=>{ const r=box.getBoundingClientRect(); if(!r.width) return;
       const f=Math.min(1,Math.max(0,(x-r.left)/r.width)), i=Math.round(f*(all.length-1)), v=all[i];
+      if(PC){   // v3.68: % chart
+        const t=PC.m0+Math.round(f*PC.span); let q=pctPts[0]; for(const z of pctPts){ if(z.mi<=t) q=z; }
+        const qx=(q.mi-PC.m0)/PC.span*100, qy=(SP+(SH-2*SP)*(1-(q.p-PC.pmn)/PC.prg))/SH*100;
+        ln.style.left=qx+'%'; dot.style.left=qx+'%'; dot.style.top=qy+'%';
+        box.classList.add('on'); val.classList.add('on');
+        val.innerHTML=`${mLab(q.mi)} \u00B7 <b>${spc(q.p)}</b> \u00B7 gain ${money(q.g)} on ${money(q.b)}`;
+        return; }
       const px=i/(all.length-1)*100, py=yOf(v)/SH*100;
       ln.style.left=px+'%'; dot.style.left=px+'%'; dot.style.top=py+'%';
       box.classList.add('on'); val.classList.add('on');
@@ -2979,6 +3027,8 @@ function buildNetWorth(){
     box.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') hide(); });
   }
   // ⚙ chart dates: open / close the panel; any change saves and redraws
+  const nwpBtn=document.getElementById('nwpBtn');
+  if(nwpBtn) nwpBtn.onclick=()=>{ nwPctSet(!NWP); buildNetWorth(); };
   const nwrBtn=document.getElementById('nwrBtn'), nwrP=document.getElementById('nwrPanel');
   if(nwrBtn && nwrP){
     nwrBtn.onclick=()=>{ nwrOpen=!nwrOpen; nwrP.hidden=!nwrOpen; };
@@ -7895,6 +7945,9 @@ window.addEventListener('resize',()=>{ clearTimeout(nwFitT); nwFitT=setTimeout(n
 let nwrOpen=false;
 function nwRangeGet(){ try{ const o=JSON.parse(localStorage.getItem('fs2-nwrange-v2')||'{}'); return {a:o.a??null, b:o.b??null}; }catch(e){ return {a:null,b:null}; } }
 function nwRangeSet(o){ try{ localStorage.setItem('fs2-nwrange-v2', JSON.stringify(o)); }catch(e){} }
+/* v3.68: % toggle on the net worth chart (return on money invested), off by default, per device */
+function nwPctGet(){ try{ return localStorage.getItem('fs2-nwpct-v1')==='1'; }catch(e){ return false; } }
+function nwPctSet(on){ try{ localStorage.setItem('fs2-nwpct-v1', on?'1':'0'); }catch(e){} }
 function holdingsWire(root){
   const box=root.querySelector('#holdbox'); if(!box) return;
   box.addEventListener('toggle',()=>{ holdOpen=box.open; });
