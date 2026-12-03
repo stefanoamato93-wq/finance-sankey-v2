@@ -455,6 +455,10 @@
   .scrubval{color:var(--muted); opacity:.6; white-space:nowrap;}
   .scrubval.on{color:var(--ink); opacity:1; font-size:11px;}
   .scrubval b{color:#7fd0a3;}
+  /* v3.69: monthly return bars under the % line */
+  .scrubval b.mdn{color:#e58a8a;}
+  .mbarlab{position:absolute; left:4px; margin-top:-1px; font-size:9.5px; color:var(--muted); opacity:.8; pointer-events:none;}
+  .mbars rect{transition:fill-opacity .12s;} .mbars rect.hi{fill-opacity:1;}
   /* 11 Nov 2026: "money put in" line (net worth without appreciation), soft gold */
   .scrubval b.pin,.splg .pin{color:#f2c46d;}
   .scrubdot.pin{background:#f2c46d;}
@@ -1629,7 +1633,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.68';
+const APP_VER='v3.69';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -2900,11 +2904,16 @@ function buildNetWorth(){
       for(const k in h.inflow) iB[k]=(iB[k]||0)+h.inflow[k]; });
     for(const k in vB) if(+k<s0) v+=vB[k];
     for(const k in iB) if(+k<s0) b+=iB[k];
-    for(let mi=s0; mi<=cur; mi++){ v+=vB[mi]||0; b+=iB[mi]||0;
+    /* v3.69 (3 Dec 2026): each point also carries the return of that month alone, worked out
+       like the "This month" chip (nwGains): gain = end value - start value - money put in that
+       month, % = gain / (start value + money put in). Drawn as bars under the line. */
+    for(let mi=s0; mi<=cur; mi++){ const v0=v, dIn=iB[mi]||0; v+=vB[mi]||0; b+=dIn;
       if(!go && b>=1000 && Math.abs(v-b)>=1) go=true;
-      if(go && b>=1000 && mi>=wA && mi<=wB) pctPts.push({mi, g:v-b, b, p:(v-b)/b}); }
+      const mb=v0+dIn, mg=v-v0-dIn;
+      if(go && b>=1000 && mi>=wA && mi<=wB) pctPts.push({mi, g:v-b, b, p:(v-b)/b, mg, mp: mb>=1000 ? mg/mb : null}); }
     const L=pctPts[pctPts.length-1];
     if(L && L.mi===cur && GAINS.n && GAINS.a[1]) { L.g=GAINS.a[0]; L.p=GAINS.a[1]; L.b=L.g/L.p; }
+    if(L && L.mi===cur && GAINS.n && GAINS.m && GAINS.m[1]!=null) { L.mg=GAINS.m[0]; L.mp=GAINS.m[1]; }
   }
   const pctOn = NWP && pctPts.length>1;
   let PC=null;   // scale of the % chart, for the scrubber
@@ -2921,17 +2930,27 @@ function buildNetWorth(){
   const pctSpark=()=>{
     const n=pctPts.length, m0=pctPts[0].mi, span=(pctPts[n-1].mi-m0)||1;
     const ps=pctPts.map(q=>q.p), pmn=Math.min(0,...ps), pmx=Math.max(0,...ps), prg=(pmx-pmn)||1;
-    PC={m0, span, pmn, prg};
+    /* v3.69: monthly return bars in a band under the line (own scale, thin 0 line),
+       green up / soft red down like the gains chips; the SVG grows by GAP+BH */
+    const GAP=6, BH=22, H=SH+GAP+BH, bTop=SH+GAP;
+    const mps=pctPts.map(q=>q.mp).filter(x=>x!=null), bmx=Math.max(0,...mps), bmn=Math.min(0,...mps), brg=(bmx-bmn)||1;
+    const BY=p=>bTop+BH*(1-(p-bmn)/brg), by0=BY(0), bw=Math.max(.6, SW/(span+1)*.62);
+    PC={m0, span, pmn, prg, H};
     const X=q=>((q.mi-m0)/span*SW).toFixed(1), Y=p=>(SP+(SH-2*SP)*(1-(p-pmn)/prg)).toFixed(1);
     const line=pctPts.map(q=>X(q)+','+Y(q.p)).join(' '), y0=Y(0);
+    const bars=pctPts.filter(q=>q.mp!=null).map(q=>{ const x=Math.min(SW-bw, Math.max(0, (q.mi-m0)/span*SW-bw/2)), yv=BY(q.mp);
+      return `<rect data-mi="${q.mi}" x="${x.toFixed(2)}" y="${Math.min(yv,by0).toFixed(2)}" width="${bw.toFixed(2)}" height="${Math.max(.4,Math.abs(yv-by0)).toFixed(2)}" rx=".6" fill="${q.mp<0?'#e58a8a':'#7fd0a3'}" fill-opacity=".7"/>`; }).join('');
     return `<div class="sparkbox" id="sparkbox" title="Drag to see the return of each month">`+
-      `<svg class="spark" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" aria-hidden="true">`+
+      `<svg class="spark pctspark" viewBox="0 0 ${SW} ${H}" preserveAspectRatio="none" aria-hidden="true">`+
       `<defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0a3" stop-opacity=".35"/>`+
       `<stop offset="1" stop-color="#7fd0a3" stop-opacity="0"/></linearGradient></defs>`+
       `<line x1="0" y1="${y0}" x2="${SW}" y2="${y0}" stroke="#9aa6bd" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>`+
       `<polygon points="0,${y0} ${line} ${SW},${y0}" fill="url(#nwg)"/>`+
       `<polyline points="${line}" fill="none" stroke="#7fd0a3" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`+
-      `</svg><div class="scrubline" id="scrubline"></div><div class="scrubdot" id="scrubdot"></div></div>`+
+      `<line x1="0" y1="${by0.toFixed(2)}" x2="${SW}" y2="${by0.toFixed(2)}" stroke="#9aa6bd" stroke-opacity=".3" stroke-width="1" vector-effect="non-scaling-stroke"/>`+
+      `<g class="mbars">${bars}</g>`+
+      `</svg><div class="mbarlab" style="top:${(bTop/H*100).toFixed(1)}%">Monthly %</div>`+
+      `<div class="scrubline" id="scrubline"></div><div class="scrubdot" id="scrubdot"></div></div>`+
       `<div class="sparklab"><span>${mLab(m0)}</span><span class="scrubval" id="scrubval"></span>`+
       `<span>${mLab(pctPts[n-1].mi)} \u00b7 return on invested${pBtn}${rBtn}</span></div>`;
   };
@@ -3009,10 +3028,12 @@ function buildNetWorth(){
       const f=Math.min(1,Math.max(0,(x-r.left)/r.width)), i=Math.round(f*(all.length-1)), v=all[i];
       if(PC){   // v3.68: % chart
         const t=PC.m0+Math.round(f*PC.span); let q=pctPts[0]; for(const z of pctPts){ if(z.mi<=t) q=z; }
-        const qx=(q.mi-PC.m0)/PC.span*100, qy=(SP+(SH-2*SP)*(1-(q.p-PC.pmn)/PC.prg))/SH*100;
+        const qx=(q.mi-PC.m0)/PC.span*100, qy=(SP+(SH-2*SP)*(1-(q.p-PC.pmn)/PC.prg))/PC.H*100;
         ln.style.left=qx+'%'; dot.style.left=qx+'%'; dot.style.top=qy+'%';
         box.classList.add('on'); val.classList.add('on');
-        val.innerHTML=`${mLab(q.mi)} \u00B7 <b>${spc(q.p)}</b> \u00B7 gain ${money(q.g)} on ${money(q.b)}`;
+        box.querySelectorAll('.mbars rect').forEach(r=>r.classList.toggle('hi', +r.dataset.mi===q.mi));
+        val.innerHTML=`${mLab(q.mi)} \u00B7 <b>${spc(q.p)}</b> \u00B7 gain ${money(q.g)} on ${money(q.b)}`+
+          (q.mp!=null ? ` \u00B7 month <b class="${q.mp<0?'mdn':''}">${spc(q.mp)}</b>` : '');
         return; }
       const px=i/(all.length-1)*100, py=yOf(v)/SH*100;
       ln.style.left=px+'%'; dot.style.left=px+'%'; dot.style.top=py+'%';
@@ -3021,7 +3042,8 @@ function buildNetWorth(){
       if(d2){ d2.style.display= pv==null ? 'none' : ''; if(pv!=null){ d2.style.left=px+'%'; d2.style.top=(yOf(pv)/SH*100)+'%'; } }
       val.innerHTML=(i>=P ? '<i>Forecast</i> \u00B7 ' : '')+`${mLab(wA+i)} \u00B7 <b>${money(v)}</b>`+
         (pv!=null ? ` \u00B7 put in <b class="pin">${money(pv)}</b>` : ''); };
-    const hide=()=>{ box.classList.remove('on'); val.classList.remove('on'); val.textContent=''; };
+    const hide=()=>{ box.classList.remove('on'); val.classList.remove('on'); val.textContent='';
+      box.querySelectorAll('.mbars rect.hi').forEach(r=>r.classList.remove('hi')); };
     box.addEventListener('pointerdown',e=>{ show(e.clientX); });
     box.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse' || e.buttons) show(e.clientX); });
     box.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') hide(); });
