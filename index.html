@@ -1026,6 +1026,27 @@
   .plan tr.g td.n, .plan tr.l td.n{cursor:pointer;}
   /* laptop (13 Nov 2026): the same Options panel, opened from the small ⚙, at the top right */
   .plantools.dtl .pobtn{margin-left:6px;}
+  /* v3.71 Month pace sheet */
+  .plantools .pcbtn{display:inline-flex; align-items:center; justify-content:center; color:#e7ecf5; margin-right:4px;}
+  .plantools.dtl .pcbtn{margin-right:0;}
+  .ppace .pcsvg{display:block; width:100%; height:auto; max-height:260px;}
+  .ppace .pcsvg text{font-size:10px; fill:var(--muted);}
+  .ppace .pcsvg .ax{stroke:var(--grid);} .ppace .pcsvg .cap{stroke:#5d6a83; stroke-width:1; opacity:.7;}
+  .ppace .pcsvg .tdy{stroke:#e7ecf5; opacity:.25;}
+  .ppace .pcsvg polyline{fill:none; stroke-linejoin:round; stroke-linecap:round;}
+  .ppace .pcsvg .usu{stroke:#7aa2f7; stroke-width:2; opacity:.5;}
+  .ppace .pcsvg polyline.act{stroke-width:2.6;} .ppace .pcsvg .act.ok{stroke:#5fc28a; fill:#5fc28a;} .ppace .pcsvg .act.warn{stroke:#e7c14a; fill:#e7c14a;}
+  .ppace .pcsvg polyline.act{fill:none;}
+  .ppace .pcleg{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); margin:0 2px 6px;}
+  .ppace .pcleg span{display:inline-block; width:14px; height:3px; border-radius:2px; margin-left:6px;}
+  .ppace .pcleg .ka.ok{background:#5fc28a;} .ppace .pcleg .ka.warn{background:#e7c14a;} .ppace .pcleg .ku{background:#7aa2f7; opacity:.5;} .ppace .pcleg .kc{background:#5d6a83; height:1px;}
+  .ppace .pctiles{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0 6px;}
+  .ppace .pct{background:#141d30; border:1px solid var(--grid); border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; gap:2px; min-width:0;}
+  .ppace .pct small{font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .ppace .pct b{font-size:16px; font-variant-numeric:tabular-nums; color:var(--ink);}
+  .ppace .pct.ok small:last-child{color:#5fc28a;} .ppace .pct.warn small:last-child{color:#e7c14a;} .ppace .pct.over small:last-child{color:#e58a8a;}
+  .ppace .pcnote{font-size:11px; color:var(--muted); margin:4px 2px 2px;}
+  .popts.dsk .pop.ppace{width:520px;}
   .popts.dsk .pobg{background:rgba(0,0,0,.3);}
   /* v3.55: wider (was 460px, the targets table ran out of the panel and the whole panel scrolled sideways) */
   .popts.dsk .pop{left:auto; right:16px; top:64px; bottom:auto; width:780px; max-width:calc(100vw - 32px); max-height:calc(100vh - 90px);
@@ -1633,7 +1654,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.70';
+const APP_VER='v3.71';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -6671,6 +6692,38 @@ function planPaceMap(cm, frac){
   planPaceC={k:ck, m};
   return m;
 }
+/* v3.71 (6 Dec 2026) "Month pace" sheet: the same per-label habit as planPaceMap, but for
+   every day of the month at once. Returns {sh: Map key -> share by day [0..dim] (null = no
+   habit, use the straight line), act: this month's expenses + taxes spent by day [0..dim]}. */
+let planCurveC=null;
+function planPaceCurve(cm, dim){
+  if(!TX) return null;
+  const ck=txVer+'|'+cm+'|'+dim;
+  if(planCurveC && planCurveC.k===ck) return planCurveC.v;
+  const tot=new Map(), byD=new Map(), mon=new Map(), lo=cm-12, hi=cm-1, act=new Array(dim+1).fill(0);
+  const dimOf=mi=> new Date(Math.floor(mi/12), mi%12+1, 0).getDate();
+  TX.forEach(r=>{
+    const kind=r.typ==='INCOME' ? 'I' : (r.typ==='EXPENSES' || r.typ==='TAXES') ? 'E' : null;
+    if(!kind) return;
+    if(r.mi===cm){ if(kind==='E'){ const d=Math.min(dim, Math.max(1, r.dk%100)); act[d]+=-r.v; } return; }
+    if(r.mi<lo || r.mi>hi || !r.lab) return;
+    const k=kind+':'+norm(r.lab), s=kind==='I' ? r.v : -r.v;
+    tot.set(k,(tot.get(k)||0)+s);
+    /* first day d of this month with d/dim >= the money's point of its own month (as planPaceMap) */
+    const d=Math.min(dim, Math.max(0, Math.ceil((r.dk%100)/dimOf(r.mi)*dim-1e-6)));
+    if(!byD.has(k)) byD.set(k,new Array(dim+1).fill(0)); byD.get(k)[d]+=s;
+    if(!mon.has(k)) mon.set(k,new Set()); mon.get(k).add(r.mi);
+  });
+  for(let d=1; d<=dim; d++) act[d]+=act[d-1];
+  const sh=new Map();
+  tot.forEach((t,k)=>{ if(!(t>0 && mon.get(k).size>=3)) return;
+    const a=byD.get(k), o=new Array(dim+1); let c=0;
+    for(let d=0; d<=dim; d++){ c+=a[d]; o[d]=Math.max(0, Math.min(1, c/t)); }
+    sh.set(k,o); });
+  const v={sh, act};
+  planCurveC={k:ck, v};
+  return v;
+}
 const PLAN_AM_KEY='fs2-plan-month-v1';
 let planAmOn=true; try{ planAmOn=localStorage.getItem(PLAN_AM_KEY)!=='0'; }catch(e){}
 /* a redraw that fails used to leave the old table on screen and every button dead with no
@@ -6835,7 +6888,7 @@ function renderPlanCore(force){
     if(!amShow) return '';
     const none=!Math.round(a) && !Math.round(p);
     const cls=none ? 'none' : kind==='I' ? 'inc' : kind==='S' ? (a<0 ? 'over' : 'inc')
-      : a>p+0.5 ? 'over' : a>p*pace+0.5 ? 'warn' : 'ok';
+      : a>p+0.5 ? 'over' : a>=p-0.5 ? 'ok' : a>p*pace+0.5 ? 'warn' : 'ok';   // v3.71: plan reached, not over = green on every row
     const w=p>0 ? Math.max(0,Math.min(100, a/p*100)) : (a>0 ? 100 : 0);
     const pct=p>0 ? Math.round(a/p*100)+'% of plan' : 'no plan';
     const tip=`${MONL} so far: ${fmt(a)} \u00b7 plan ${fmt(p)} \u00b7 ${pct}`+(kind!=='S' && p>0 ? ` \u00b7 where you should be now: ${fmt(p*pace)} (${Math.round(pace*100)}%, last 12M habit)` : '');
@@ -7005,7 +7058,9 @@ function renderPlanCore(force){
       ? `<button type="button" data-pm="-12"${pyy<=y0?' disabled':''} aria-label="Year before">\u2039</button><b>${pyy}</b><button type="button" data-pm="12"${pyy>=fc.endYear?' disabled':''} aria-label="Next year">\u203a</button>`
       : `<button type="button" data-pm="-1"${planMobMi<=ms[0]?' disabled':''} aria-label="Month before">\u2039</button><b>${MON[planMobMi%12]} ${String(pyy).slice(2)}</b><button type="button" data-pm="1"${planMobMi>=ms[ms.length-1]?' disabled':''} aria-label="Next month">\u203a</button>`)+
     `</span>`;
-  const pobtn=`<button type="button" class="pobtn" data-pa="opts" aria-expanded="${planOpts}" aria-label="Options" title="Options">\u2699</button>`;
+  const pobtn=`<button type="button" class="pobtn pcbtn" data-pa="pace" aria-expanded="${planPaceOn}" aria-label="Month pace" title="Month pace: spending day by day vs your usual path">`+
+      `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M1.5 14.5h13M2.5 12l3.5-4 3 2.5 5-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`+
+    `<button type="button" class="pobtn" data-pa="opts" aria-expanded="${planOpts}" aria-label="Options" title="Options">\u2699</button>`;
   const anyOpen=planOpenY.size>0, at=PLAN.at ? new Date(PLAN.at) : null;
   const detAll=!planShutG.size && planDetKeys.length>0 && planDetKeys.every(k=>planOpenL.has(k)),
         detNone=!planDetKeys.some(k=>planOpenL.has(k)) && planGrpKeys.every(g=>planShutG.has(g));
@@ -7022,7 +7077,7 @@ function renderPlanCore(force){
   wrap.innerHTML=YT.status+`<div class="plantools${mob ? ' pless' : ' dtl'}"><span class="pmv" role="group" aria-label="View">`+
     `<button type="button" data-pa="mv-m" aria-pressed="${planMobV!=='y'}">Month</button><button type="button" data-pa="mv-y" aria-pressed="${planMobV==='y'}">Year</button></span>${pnav}<span class="planmsg" role="status">${msg}</span>${mob ? '' : dlChip}${pobtn}</div>`+
     `<div class="planscroll"><table class="plan${mob ? ' pfit' : ''}"><thead>${mob ? headM : head}</thead><tbody>${body}</tbody></table></div>`+
-    (planOpts ? planOptsHtml() : '');
+    (planOpts ? planOptsHtml() : '')+(planPaceOn ? planPaceHtml() : '');
   const sc2=wrap.querySelector('.planscroll'); sc2.scrollLeft=sl; sc2.scrollTop=st;
   const pp=wrap.querySelector('.popts .pop'); if(pp){ pp.scrollTop=planOptsTop; if(planOptsNew) pp.classList.add('anim'); planOptsNew=false;
     pp.addEventListener('scroll', ()=>{ planOptsTop=pp.scrollTop; }, {passive:true}); }
@@ -7043,8 +7098,44 @@ function renderPlanCore(force){
       (mob ? '' : row('years', anyOpen ? 'Fold all years' : 'Show all months', `<small>${anyOpen ? 'months open' : 'years only'}</small>`, anyOpen))+
       row('undo', 'Undo', `<small>${planUndo.length ? planUndo.length+' step'+(planUndo.length===1?'':'s') : 'nothing to undo'}</small>`, null, !planUndo.length, true)+
       `</div><div class="posec">${YT.box}${fcBoxHtml(fc, px, ms)}</div></div></div>`; }
+  /* v3.71 (6 Dec 2026) Month pace sheet: this month's expenses day by day against the usual
+     path = each plan row x how its label was spread over the month in the last 12 full months
+     (the same habit as the white ticks; straight line for a label with no habit). Totals are
+     the table's Total expenses actual and plan. */
+  function planPaceHtml(){
+    const C=planPaceCurve(cm, dim), today=Math.min(dim, dN.getDate());
+    const top=`<div class="popts${mob ? '' : ' dsk'}"><button type="button" class="pobg" data-pa="pace" aria-label="Close month pace"></button>`+
+      `<div class="pop ppace" role="dialog" aria-label="Month pace"><div class="poh"><span>${MONL} \u00b7 day by day</span><button type="button" data-pa="pace" aria-label="Close">\u2715</button></div>`;
+    if(!C) return top+`<div class="pomsg">Loading transactions\u2026</div></div></div>`;
+    const P=exp.reduce((s,it)=>s+plOf(it),0), A=exp.reduce((s,it)=>s+actOf(it),0);
+    const U=new Array(dim+1).fill(0);
+    exp.forEach(it=>{ const p=plOf(it); if(!p) return; const o=C.sh.get('E:'+norm(it.r.l));
+      for(let d=0; d<=dim; d++) U[d]+=p*(o ? o[d] : d/dim); });
+    const Ut=U[today], est=Math.max(A, A+P-Ut), dlt=A-Ut, ahead=dlt>0.5;
+    const W=340, H=190, L=34, R=8, T=12, Bm=22, ymax=Math.max(P, A, est, U[dim], 1)*1.08;
+    const X=d=> L+(W-L-R)*d/dim, Y=v=> T+(H-T-Bm)*(1-v/ymax);
+    const pts=(a,n)=> a.slice(0,n+1).map((v,d)=>X(d).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+    const ac=C.act.slice(), tx=ac[today], k=Math.abs(tx-A)>0.5 && tx>0 ? A/tx : 1;
+    for(let d=0; d<=today; d++) ac[d]*=k;   // the day line ends on the table's own actual
+    const xt=[1,10,20,dim].map(d=>`<text x="${X(d).toFixed(1)}" y="${H-6}" text-anchor="middle">${d}</text>`).join('');
+    const svg=`<svg class="pcsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spent so far vs usual path">`+
+      `<line class="ax" x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}"/>`+
+      `<line class="cap" x1="${L}" x2="${W-R}" y1="${Y(P).toFixed(1)}" y2="${Y(P).toFixed(1)}"/>`+
+      `<text class="capl" x="${L-4}" y="${(Y(P)+3).toFixed(1)}" text-anchor="end">${fmt(P)}</text>`+
+      `<text x="${L-4}" y="${Y(0)+3}" text-anchor="end">0</text>`+
+      `<line class="tdy" x1="${X(today).toFixed(1)}" x2="${X(today).toFixed(1)}" y1="${T}" y2="${Y(0)}"/>`+
+      `<polyline class="usu" points="${pts(U,dim)}"/>`+
+      `<polyline class="act ${ahead?'warn':'ok'}" points="${pts(ac,today)}"/>`+
+      `<circle class="act ${ahead?'warn':'ok'}" cx="${X(today).toFixed(1)}" cy="${Y(A).toFixed(1)}" r="3.5"/>`+xt+`</svg>`;
+    const tile=(lab,v,sub,cls='')=> `<div class="pct ${cls}"><small>${lab}</small><b>${fmt(v)}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+    return top+`<div class="pcleg"><span class="ka ${ahead?'warn':'ok'}"></span>Spent <span class="ku"></span>Usual path <span class="kc"></span>Plan</div>`+svg+
+      `<div class="pctiles">`+
+      tile('Spent \u00b7 day '+today, A, (ahead?'\u25b2 ':'\u25bc ')+fmt(Math.abs(dlt))+' vs usual', ahead?'warn':'ok')+
+      tile('Usual by day '+today, Ut, Math.round(P) ? Math.round(Ut/P*100)+'% of plan' : '')+
+      tile('Month end, rest as usual', est, (est>P+0.5?'\u25b2 ':'\u25bc ')+fmt(Math.abs(est-P))+' vs plan', est>P+0.5?'over':'ok')+
+      `</div><div class="pcnote">Usual path = your plan, spread over the month like the last 12 months.</div></div></div>`; }
 }
-let planOpts=false, planOptsNew=false, planOptsTop=0;
+let planOpts=false, planOptsNew=false, planOptsTop=0, planPaceOn=false;
 /* the "Forecast settings" box on top of the Plan page */
 function fcBoxHtml(fc, px, ms){
   const pc=x=> String(Math.round(x*1000)/10).replace('.',',');
@@ -7268,7 +7359,8 @@ function planInit(){
     if(ds.pm!=null){ planMobMi=(planMobMi||planStart())+(+ds.pm); renderPlan(true); return; }
     if(ds.pa==='more'){ planMore=!planMore; renderPlan(true); return; }
     if(ds.pa==='pset'){ planSetOn=!planSetOn; try{ localStorage.setItem('fs2-plan-set-v1', planSetOn?'1':'0'); }catch(e){} renderPlan(true); return; }
-    if(ds.pa==='opts'){ planOpts=!planOpts; planOptsNew=planOpts; planOptsTop=0; renderPlan(true); return; }
+    if(ds.pa==='opts'){ planOpts=!planOpts; planOptsNew=planOpts; planOptsTop=0; if(planOpts) planPaceOn=false; renderPlan(true); return; }
+    if(ds.pa==='pace'){ planPaceOn=!planPaceOn; if(planPaceOn){ planOpts=false; ensureTx(); } renderPlan(true); return; }
     if(ds.pa==='dbase'){ const fi=document.createElement('input'); fi.type='file'; fi.accept='.html,text/html';
       fi.onchange=()=>{ const f=fi.files && fi.files[0]; if(!f) return;
         f.text().then(t=>{ planBaseFromArchive(t); if(!planDlM) planDlSet('m'); })
