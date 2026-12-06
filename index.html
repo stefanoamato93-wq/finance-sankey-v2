@@ -1048,6 +1048,13 @@
   .ppace .pcnote{font-size:11px; color:var(--muted); margin:4px 2px 2px;}
   .popts.dsk .pop.ppace{width:520px;}
   .pphost .pop, .pphost .pop *{animation:none !important; transition:none !important;}
+  /* v3.73 phone: Month pace fills the whole screen, nothing scrolls */
+  .pphost.mob .popts{touch-action:none; overscroll-behavior:none;}
+  .pphost.mob .pop.ppace{top:0; bottom:0; max-height:none; overflow:hidden; border-radius:0; border-top:0;
+    padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); overscroll-behavior:none;}
+  .pphost.mob .ppace .pcsvg{max-height:none;}
+  .ppace .pcsvg polyline.act{stroke:#7fd0a3; stroke-width:2;}
+  .ppace .pcleg .ka{background:#7fd0a3 !important;}
   .ppace .pcsel{width:100%; margin:0 0 8px; padding:7px 10px; font-size:16px; font-family:inherit; color:var(--ink);
     background:#141d30; border:1px solid #3a4d78; border-radius:10px;}
   .popts.dsk .pobg{background:rgba(0,0,0,.3);}
@@ -1657,7 +1664,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.72';
+const APP_VER='v3.73';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -7088,7 +7095,10 @@ function renderPlanCore(force){
   if(planPaceOn){ const h=planPaceHtml();
     if(!planPaceNode){ planPaceNode=document.createElement('div'); planPaceNode.className='pphost';
       planPaceNode.addEventListener('change', e=>{ const s=e.target.closest && e.target.closest('select[data-ppsel]'); if(!s) return;
-        planPaceSel=s.value; try{ localStorage.setItem('fs2-plan-pace-sel-v1', planPaceSel); }catch(err){} renderPlan(true); }); }
+        planPaceSel=s.value; try{ localStorage.setItem('fs2-plan-pace-sel-v1', planPaceSel); }catch(err){} renderPlan(true); });
+      /* v3.73 phone: the full-screen sheet never scrolls, and a swipe on it does not move the page behind */
+      planPaceNode.addEventListener('touchmove', e=>{ if(planMob()) e.preventDefault(); }, {passive:false}); }
+    planPaceNode.classList.toggle('mob', mob);
     if(planPaceNode._h!==h){ planPaceNode.innerHTML=h; planPaceNode._h=h; }
     wrap.appendChild(planPaceNode); }
   const sc2=wrap.querySelector('.planscroll'); sc2.scrollLeft=sl; sc2.scrollTop=st;
@@ -7136,7 +7146,11 @@ function renderPlanCore(force){
     let base=C.act;
     if(sel){ base=new Array(dim+1).fill(0); new Set(LS.map(it=>'E:'+norm(it.r.l))).forEach(k=>{ const a=C.actBy.get(k); if(a) for(let d=0; d<=dim; d++) base[d]+=a[d]; }); }
     const Ut=U[today], est=Math.max(A, A+P-Ut), dlt=A-Ut, ahead=dlt>0.5;
-    const W=340, H=190, L=34, R=8, T=12, Bm=22, ymax=Math.max(P, A, est, U[dim], 1)*1.08;
+    /* phone: the sheet fills the screen and the chart takes the room left, measured ONCE when
+       the sheet opens (planPaceH), so the address bar coming and going never redraws it */
+    if(mob && !planPaceH){ const vw=Math.max(300, document.documentElement.clientWidth-24), vh=window.innerHeight||640;
+      planPaceH=Math.max(190, Math.min(700, Math.round(340*(vh-370)/vw))); }
+    const W=340, H=mob ? planPaceH : 190, L=34, R=8, T=12, Bm=22, ymax=Math.max(P, A, est, U[dim], 1)*1.08;
     const X=d=> L+(W-L-R)*d/dim, Y=v=> T+(H-T-Bm)*(1-v/ymax);
     const pts=(a,n)=> a.slice(0,n+1).map((v,d)=>X(d).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
     const ac=base.slice(), tx=ac[today], k=Math.abs(tx-A)>0.5 && tx>0 ? A/tx : 1;
@@ -7149,17 +7163,19 @@ function renderPlanCore(force){
       `<text x="${L-4}" y="${Y(0)+3}" text-anchor="end">0</text>`+
       `<line class="tdy" x1="${X(today).toFixed(1)}" x2="${X(today).toFixed(1)}" y1="${T}" y2="${Y(0)}"/>`+
       `<polyline class="usu" points="${pts(U,dim)}"/>`+
-      `<polyline class="act ${ahead?'warn':'ok'}" points="${pts(ac,today)}"/>`+
-      `<circle class="act ${ahead?'warn':'ok'}" cx="${X(today).toFixed(1)}" cy="${Y(A).toFixed(1)}" r="3.5"/>`+xt+`</svg>`;
+      /* v3.73: one plain green line with a soft fill, like the Net Worth % line */
+      `<defs><linearGradient id="ppg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0a3" stop-opacity=".35"/><stop offset="1" stop-color="#7fd0a3" stop-opacity="0"/></linearGradient></defs>`+
+      `<polygon points="${X(0).toFixed(1)},${Y(0).toFixed(1)} ${pts(ac,today)} ${X(today).toFixed(1)},${Y(0).toFixed(1)}" fill="url(#ppg)"/>`+
+      `<polyline class="act" points="${pts(ac,today)}"/>`+xt+`</svg>`;
     const tile=(lab,v,sub,cls='')=> `<div class="pct ${cls}"><small>${lab}</small><b>${fmt(v)}</b>${sub?`<small>${sub}</small>`:''}</div>`;
-    return top+pick+`<div class="pcleg"><span class="ka ${ahead?'warn':'ok'}"></span>Spent <span class="ku"></span>Usual path <span class="kc"></span>Plan</div>`+svg+
+    return top+pick+`<div class="pcleg"><span class="ka"></span>Spent <span class="ku"></span>Usual path <span class="kc"></span>Plan</div>`+svg+
       `<div class="pctiles">`+
       tile('Spent \u00b7 day '+today, A, (ahead?'\u25b2 ':'\u25bc ')+fmt(Math.abs(dlt))+' vs usual', ahead?'warn':'ok')+
       tile('Usual by day '+today, Ut, Math.round(P) ? Math.round(Ut/P*100)+'% of plan' : '')+
       tile('Month end, rest as usual', est, (est>P+0.5?'\u25b2 ':'\u25bc ')+fmt(Math.abs(est-P))+' vs plan', est>P+0.5?'over':'ok')+
       `</div><div class="pcnote">Usual path = your plan, spread over the month like the last 12 months.</div></div></div>`; }
 }
-let planOpts=false, planOptsNew=false, planOptsTop=0, planPaceOn=false, planPaceNode=null, planPaceSel='';
+let planOpts=false, planOptsNew=false, planOptsTop=0, planPaceOn=false, planPaceNode=null, planPaceSel='', planPaceH=0;
 try{ planPaceSel=localStorage.getItem('fs2-plan-pace-sel-v1')||''; }catch(e){}
 /* the "Forecast settings" box on top of the Plan page */
 function fcBoxHtml(fc, px, ms){
@@ -7385,7 +7401,7 @@ function planInit(){
     if(ds.pa==='more'){ planMore=!planMore; renderPlan(true); return; }
     if(ds.pa==='pset'){ planSetOn=!planSetOn; try{ localStorage.setItem('fs2-plan-set-v1', planSetOn?'1':'0'); }catch(e){} renderPlan(true); return; }
     if(ds.pa==='opts'){ planOpts=!planOpts; planOptsNew=planOpts; planOptsTop=0; if(planOpts) planPaceOn=false; renderPlan(true); return; }
-    if(ds.pa==='pace'){ planPaceOn=!planPaceOn; if(planPaceOn){ planOpts=false; ensureTx(); } renderPlan(true); return; }
+    if(ds.pa==='pace'){ planPaceOn=!planPaceOn; planPaceH=0; if(planPaceOn){ planOpts=false; ensureTx(); } renderPlan(true); return; }
     if(ds.pa==='dbase'){ const fi=document.createElement('input'); fi.type='file'; fi.accept='.html,text/html';
       fi.onchange=()=>{ const f=fi.files && fi.files[0]; if(!f) return;
         f.text().then(t=>{ planBaseFromArchive(t); if(!planDlM) planDlSet('m'); })
