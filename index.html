@@ -1047,6 +1047,9 @@
   .ppace .pct.ok small:last-child{color:#5fc28a;} .ppace .pct.warn small:last-child{color:#e7c14a;} .ppace .pct.over small:last-child{color:#e58a8a;}
   .ppace .pcnote{font-size:11px; color:var(--muted); margin:4px 2px 2px;}
   .popts.dsk .pop.ppace{width:520px;}
+  .pphost .pop, .pphost .pop *{animation:none !important; transition:none !important;}
+  .ppace .pcsel{width:100%; margin:0 0 8px; padding:7px 10px; font-size:16px; font-family:inherit; color:var(--ink);
+    background:#141d30; border:1px solid #3a4d78; border-radius:10px;}
   .popts.dsk .pobg{background:rgba(0,0,0,.3);}
   /* v3.55: wider (was 460px, the targets table ran out of the panel and the whole panel scrolled sideways) */
   .popts.dsk .pop{left:auto; right:16px; top:64px; bottom:auto; width:780px; max-width:calc(100vw - 32px); max-height:calc(100vh - 90px);
@@ -1654,7 +1657,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.71';
+const APP_VER='v3.72';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -6700,12 +6703,13 @@ function planPaceCurve(cm, dim){
   if(!TX) return null;
   const ck=txVer+'|'+cm+'|'+dim;
   if(planCurveC && planCurveC.k===ck) return planCurveC.v;
-  const tot=new Map(), byD=new Map(), mon=new Map(), lo=cm-12, hi=cm-1, act=new Array(dim+1).fill(0);
+  const tot=new Map(), byD=new Map(), mon=new Map(), lo=cm-12, hi=cm-1, act=new Array(dim+1).fill(0), actBy=new Map();
   const dimOf=mi=> new Date(Math.floor(mi/12), mi%12+1, 0).getDate();
   TX.forEach(r=>{
     const kind=r.typ==='INCOME' ? 'I' : (r.typ==='EXPENSES' || r.typ==='TAXES') ? 'E' : null;
     if(!kind) return;
-    if(r.mi===cm){ if(kind==='E'){ const d=Math.min(dim, Math.max(1, r.dk%100)); act[d]+=-r.v; } return; }
+    if(r.mi===cm){ if(kind==='E'){ const d=Math.min(dim, Math.max(1, r.dk%100)); act[d]+=-r.v;
+      const lk='E:'+norm(r.lab||''); if(!actBy.has(lk)) actBy.set(lk,new Array(dim+1).fill(0)); actBy.get(lk)[d]+=-r.v; } return; }
     if(r.mi<lo || r.mi>hi || !r.lab) return;
     const k=kind+':'+norm(r.lab), s=kind==='I' ? r.v : -r.v;
     tot.set(k,(tot.get(k)||0)+s);
@@ -6715,12 +6719,13 @@ function planPaceCurve(cm, dim){
     if(!mon.has(k)) mon.set(k,new Set()); mon.get(k).add(r.mi);
   });
   for(let d=1; d<=dim; d++) act[d]+=act[d-1];
+  actBy.forEach(a=>{ for(let d=1; d<=dim; d++) a[d]+=a[d-1]; });
   const sh=new Map();
   tot.forEach((t,k)=>{ if(!(t>0 && mon.get(k).size>=3)) return;
     const a=byD.get(k), o=new Array(dim+1); let c=0;
     for(let d=0; d<=dim; d++){ c+=a[d]; o[d]=Math.max(0, Math.min(1, c/t)); }
     sh.set(k,o); });
-  const v={sh, act};
+  const v={sh, act, actBy};
   planCurveC={k:ck, v};
   return v;
 }
@@ -7077,7 +7082,15 @@ function renderPlanCore(force){
   wrap.innerHTML=YT.status+`<div class="plantools${mob ? ' pless' : ' dtl'}"><span class="pmv" role="group" aria-label="View">`+
     `<button type="button" data-pa="mv-m" aria-pressed="${planMobV!=='y'}">Month</button><button type="button" data-pa="mv-y" aria-pressed="${planMobV==='y'}">Year</button></span>${pnav}<span class="planmsg" role="status">${msg}</span>${mob ? '' : dlChip}${pobtn}</div>`+
     `<div class="planscroll"><table class="plan${mob ? ' pfit' : ''}"><thead>${mob ? headM : head}</thead><tbody>${body}</tbody></table></div>`+
-    (planOpts ? planOptsHtml() : '')+(planPaceOn ? planPaceHtml() : '');
+    (planOpts ? planOptsHtml() : '');
+  /* v3.72 static Month pace sheet: one node kept across redraws (the table redraws on timers);
+     its content is only rewritten when it really changed, so nothing blinks or jumps */
+  if(planPaceOn){ const h=planPaceHtml();
+    if(!planPaceNode){ planPaceNode=document.createElement('div'); planPaceNode.className='pphost';
+      planPaceNode.addEventListener('change', e=>{ const s=e.target.closest && e.target.closest('select[data-ppsel]'); if(!s) return;
+        planPaceSel=s.value; try{ localStorage.setItem('fs2-plan-pace-sel-v1', planPaceSel); }catch(err){} renderPlan(true); }); }
+    if(planPaceNode._h!==h){ planPaceNode.innerHTML=h; planPaceNode._h=h; }
+    wrap.appendChild(planPaceNode); }
   const sc2=wrap.querySelector('.planscroll'); sc2.scrollLeft=sl; sc2.scrollTop=st;
   const pp=wrap.querySelector('.popts .pop'); if(pp){ pp.scrollTop=planOptsTop; if(planOptsNew) pp.classList.add('anim'); planOptsNew=false;
     pp.addEventListener('scroll', ()=>{ planOptsTop=pp.scrollTop; }, {passive:true}); }
@@ -7107,15 +7120,26 @@ function renderPlanCore(force){
     const top=`<div class="popts${mob ? '' : ' dsk'}"><button type="button" class="pobg" data-pa="pace" aria-label="Close month pace"></button>`+
       `<div class="pop ppace" role="dialog" aria-label="Month pace"><div class="poh"><span>${MONL} \u00b7 day by day</span><button type="button" data-pa="pace" aria-label="Close">\u2715</button></div>`;
     if(!C) return top+`<div class="pomsg">Loading transactions\u2026</div></div></div>`;
-    const P=exp.reduce((s,it)=>s+plOf(it),0), A=exp.reduce((s,it)=>s+actOf(it),0);
+    /* v3.72: pick all expenses, one macro group or one label */
+    const real=exp.filter(it=> it.ro!=='unpl' && it.ro!=='infl' && it.ro!=='sal' && it.r.g!=='Inflation');
+    const gs=[...new Set(real.map(it=>it.r.g))].sort((a,b)=>{ const i=PLAN_GROUPS.indexOf(a), j=PLAN_GROUPS.indexOf(b); return (i<0?99:i)-(j<0?99:j); });
+    const opts=[['', 'All expenses']];
+    gs.forEach(g=>{ opts.push(['g:'+g, g]); [...new Set(real.filter(it=>it.r.g===g).map(it=>it.r.l))].forEach(l=>opts.push(['l:'+g+'|'+l, '\u00a0\u00a0\u00a0'+l])); });
+    if(!opts.some(o=>o[0]===planPaceSel)) planPaceSel='';
+    const sel=planPaceSel, LS=!sel ? exp : sel.startsWith('g:') ? real.filter(it=>it.r.g===sel.slice(2))
+      : real.filter(it=>it.r.g+'|'+it.r.l===sel.slice(2));
+    const pick=`<select class="pcsel" data-ppsel aria-label="Category">${opts.map(([v,t])=>`<option value="${planEsc(v)}"${v===sel?' selected':''}>${planEsc(t)}</option>`).join('')}</select>`;
+    const P=LS.reduce((s,it)=>s+plOf(it),0), A=LS.reduce((s,it)=>s+actOf(it),0);
     const U=new Array(dim+1).fill(0);
-    exp.forEach(it=>{ const p=plOf(it); if(!p) return; const o=C.sh.get('E:'+norm(it.r.l));
+    LS.forEach(it=>{ const p=plOf(it); if(!p) return; const o=C.sh.get('E:'+norm(it.r.l));
       for(let d=0; d<=dim; d++) U[d]+=p*(o ? o[d] : d/dim); });
+    let base=C.act;
+    if(sel){ base=new Array(dim+1).fill(0); new Set(LS.map(it=>'E:'+norm(it.r.l))).forEach(k=>{ const a=C.actBy.get(k); if(a) for(let d=0; d<=dim; d++) base[d]+=a[d]; }); }
     const Ut=U[today], est=Math.max(A, A+P-Ut), dlt=A-Ut, ahead=dlt>0.5;
     const W=340, H=190, L=34, R=8, T=12, Bm=22, ymax=Math.max(P, A, est, U[dim], 1)*1.08;
     const X=d=> L+(W-L-R)*d/dim, Y=v=> T+(H-T-Bm)*(1-v/ymax);
     const pts=(a,n)=> a.slice(0,n+1).map((v,d)=>X(d).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
-    const ac=C.act.slice(), tx=ac[today], k=Math.abs(tx-A)>0.5 && tx>0 ? A/tx : 1;
+    const ac=base.slice(), tx=ac[today], k=Math.abs(tx-A)>0.5 && tx>0 ? A/tx : 1;
     for(let d=0; d<=today; d++) ac[d]*=k;   // the day line ends on the table's own actual
     const xt=[1,10,20,dim].map(d=>`<text x="${X(d).toFixed(1)}" y="${H-6}" text-anchor="middle">${d}</text>`).join('');
     const svg=`<svg class="pcsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spent so far vs usual path">`+
@@ -7128,14 +7152,15 @@ function renderPlanCore(force){
       `<polyline class="act ${ahead?'warn':'ok'}" points="${pts(ac,today)}"/>`+
       `<circle class="act ${ahead?'warn':'ok'}" cx="${X(today).toFixed(1)}" cy="${Y(A).toFixed(1)}" r="3.5"/>`+xt+`</svg>`;
     const tile=(lab,v,sub,cls='')=> `<div class="pct ${cls}"><small>${lab}</small><b>${fmt(v)}</b>${sub?`<small>${sub}</small>`:''}</div>`;
-    return top+`<div class="pcleg"><span class="ka ${ahead?'warn':'ok'}"></span>Spent <span class="ku"></span>Usual path <span class="kc"></span>Plan</div>`+svg+
+    return top+pick+`<div class="pcleg"><span class="ka ${ahead?'warn':'ok'}"></span>Spent <span class="ku"></span>Usual path <span class="kc"></span>Plan</div>`+svg+
       `<div class="pctiles">`+
       tile('Spent \u00b7 day '+today, A, (ahead?'\u25b2 ':'\u25bc ')+fmt(Math.abs(dlt))+' vs usual', ahead?'warn':'ok')+
       tile('Usual by day '+today, Ut, Math.round(P) ? Math.round(Ut/P*100)+'% of plan' : '')+
       tile('Month end, rest as usual', est, (est>P+0.5?'\u25b2 ':'\u25bc ')+fmt(Math.abs(est-P))+' vs plan', est>P+0.5?'over':'ok')+
       `</div><div class="pcnote">Usual path = your plan, spread over the month like the last 12 months.</div></div></div>`; }
 }
-let planOpts=false, planOptsNew=false, planOptsTop=0, planPaceOn=false;
+let planOpts=false, planOptsNew=false, planOptsTop=0, planPaceOn=false, planPaceNode=null, planPaceSel='';
+try{ planPaceSel=localStorage.getItem('fs2-plan-pace-sel-v1')||''; }catch(e){}
 /* the "Forecast settings" box on top of the Plan page */
 function fcBoxHtml(fc, px, ms){
   const pc=x=> String(Math.round(x*1000)/10).replace('.',',');
