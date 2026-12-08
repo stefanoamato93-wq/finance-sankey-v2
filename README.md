@@ -413,6 +413,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.83 (8 Dec 2026) - Query Month pick:** a **Month** dropdown (`#qMonth`, Jan-Dec) after the Year dropdown in the Query date presets sets the 1st to the last day of that month. It uses the year shown in Year, else the year of From, else this year. When one whole month is set, Year shows its year and Month its month, so changing Year keeps the month (e.g. Oct 2026 -> Oct 2025). Month back to 'Month' sets the whole year. Helpers `qMonthRange()` / `qMonthOf()`.
 - **v3.82 (8 Dec 2026) - "Monthly %" label off the line:** in the `%` chart the gap between the % line and the monthly bars grows from 6 to 16 (viewBox units), and the "Monthly %" label sits in the middle of that gap, so it no longer covers the line when the line dips low.
 - **v3.81 (8 Dec 2026) - Phone chips really on one line:** the v3.78 phone padding lost to the later desktop rule (`.nwtools .nwview button{padding:5px 14px}`), so the two switches still stacked. The phone rules now use `.nwview.nwview` (higher specificity): 2px track, 5px 9px chips, 11.5px text. At 390px wide: Category | Account | XIRR and Table | Area share one line.
 - **v3.80 (8 Dec 2026) - XIRR order back to yield:** rows are sorted by XIRR, best first; assets held under 1 year (e.g. Vall) go to the end, best first among them. Replaces the v3.76 time-held order. "All together" stays last.
@@ -725,6 +726,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
 - **Query Year pick (v2.90, 13 Nov 2026):** a **Year** dropdown after "Last Y" in the Query date
   presets (`#qYear`) sets 1 Jan - 31 Dec of the picked year. It lists every year from the first
   transaction (TX_MIN) to this year, newest first, and shows the year when such a range is set.
+  Since v3.83 a **Month** dropdown next to it picks one whole month (see v3.83).
 - **FIRE pill (v2.89, 13 Nov 2026):** the line is now a **FIRE** on/off pill next to R12M on
   Trends (`#cfFire`, `cfFire`), off by default, kept on the device (localStorage fs2-cf-fire-v1).
 - **Laptop Plan tools behind ⚙ (v2.87, 13 Nov 2026):** the laptop Plan toolbar now shows only the

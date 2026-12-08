@@ -1574,6 +1574,7 @@
         <button type="button" class="pill" data-qp="t12" title="Trailing 12 complete months">T12M</button>
         <button type="button" class="pill" data-qp="ly" title="Last calendar year">Last Y</button>
         <select class="pill qyear" id="qYear" aria-label="Whole year" title="A whole calendar year (1 Jan - 31 Dec)"><option value="">Year</option></select>
+        <select class="pill qyear" id="qMonth" aria-label="Whole month" title="A whole month of the picked year (or of this year)"><option value="">Month</option><option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option></select>
       </span>
     </div>
     <div class="qrow">
@@ -1700,7 +1701,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.82';
+const APP_VER='v3.83';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -5098,6 +5099,9 @@ function qNextView(view){
   const ch=Q_CHAIN[view]||['tx'];
   return ch.find(v=> v==='tx' || (v==='labels' ? !qExact('label') : v==='details' ? !qExact('detail') : true)) || 'tx';
 }
+/* one whole calendar month (v3.83): range for year y, month mm ('01'..'12'); and the reverse check */
+function qMonthRange(y,mm){ const last=new Date(+y, +mm, 0).getDate(); return [y+'-'+mm+'-01', y+'-'+mm+'-'+String(last).padStart(2,'0')]; }
+function qMonthOf(f,t){ const m=/^(\d{4})-(\d{2})-01$/.exec(f||''); if(!m) return null; return qMonthRange(m[1],m[2])[1]===t ? {y:m[1], m:m[2]} : null; }
 function qPresetRange(p){
   const d=new Date(), y=d.getFullYear(), m=d.getMonth()+1;
   const back=k=>{ const mi=y*12+m-1-k; return [Math.floor(mi/12), mi%12+1]; };
@@ -5169,8 +5173,10 @@ function syncQControls(bad){
   const qy=$('qYear'); if(qy){
     const yNow=new Date().getFullYear(), y0=TX_MIN && isFinite(TX_MIN) ? Math.floor(TX_MIN/10000) : 2018;
     if(qy.options.length!==yNow-y0+2){ let h='<option value="">Year</option>'; for(let y=yNow;y>=y0;y--) h+=`<option value="${y}">${y}</option>`; qy.innerHTML=h; }
-    const ym=/^(\d{4})-01-01$/.exec(q.from||''), yv=ym && q.to===ym[1]+'-12-31' ? ym[1] : '';
-    if(qy.value!==yv) qy.value=yv; qy.classList.toggle('on', !!yv && p!=='ly'); }
+    /* Month dropdown (v3.83): a single whole month shows its year here too, so a new year keeps the month */
+    const mo=qMonthOf(q.from,q.to), ym=/^(\d{4})-01-01$/.exec(q.from||''), yv=mo ? mo.y : (ym && q.to===ym[1]+'-12-31' ? ym[1] : '');
+    if(qy.value!==yv) qy.value=yv; qy.classList.toggle('on', !!yv && p!=='ly' && p!=='this' && p!=='last');
+    const qm=$('qMonth'); if(qm){ const mv=mo ? mo.m : ''; if(qm.value!==mv) qm.value=mv; qm.classList.toggle('on', !!mv && p!=='this' && p!=='last'); } }
   document.querySelectorAll('#qTypes input').forEach(i=>{ i.checked=q.types.indexOf(i.value)>=0; });
   /* search words as chips */
   const cs=q.words.join('\u0001');
@@ -5716,7 +5722,12 @@ function qInit(){
   [['qFrom','from'],['qTo','to']].forEach(([id,k])=>$(id).addEventListener('change',e=>{ q[k]=e.target.value||''; qChanged(); }));
   $('qPresets').addEventListener('click',e=>{ const b=e.target.closest && e.target.closest('[data-qp]'); if(!b) return;
     const [f,t]=qPresetRange(b.getAttribute('data-qp')); q.from=f; q.to=t; qChanged(); });
-  $('qYear').addEventListener('change',e=>{ const y=e.target.value; if(!y) return; q.from=y+'-01-01'; q.to=y+'-12-31'; qChanged(); });
+  /* Year keeps a picked month (v3.83); Month uses the Year shown, else the year of From, else this year */
+  $('qYear').addEventListener('change',e=>{ const y=e.target.value; if(!y) return; const mo=qMonthOf(q.from,q.to);
+    if(mo){ [q.from,q.to]=qMonthRange(y,mo.m); } else { q.from=y+'-01-01'; q.to=y+'-12-31'; } qChanged(); });
+  $('qMonth').addEventListener('change',e=>{ const m=e.target.value, yv=$('qYear').value;
+    const y=yv || (/^\d{4}/.exec(q.from||'')||[String(new Date().getFullYear())])[0];
+    if(!m){ q.from=y+'-01-01'; q.to=y+'-12-31'; } else { [q.from,q.to]=qMonthRange(y,m); } qChanged(); });
   $('qTypes').addEventListener('change',()=>{ q.types=[...document.querySelectorAll('#qTypes input')].filter(i=>i.checked).map(i=>i.value); qChanged(); });
   /* search: typing filters live (short pause); Enter or comma makes the words chips, a
      suggestion adds that value as one chip, Backspace on an empty box removes the last chip */
