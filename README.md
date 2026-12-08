@@ -413,6 +413,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.85 (8 Dec 2026) - Trends search:** a **Search** box (`#cfFind`, magnifier icon) at the end of the Trends picker row (`#cfpath`). Typing part of a name lists every picker entry that holds it (totals, macro categories, labels, details, Food / Non-food), accents and case ignored, up to 30 rows: names that start with the text first, then higher levels. Each row shows its colour dot and its path (e.g. `Needs › HOUSING`) so details with the same name are told apart. Tap a row, or arrows + Enter, to plot it (same `cfPick(key)` as the selects, so the three selects follow); Esc clears. Helpers `cfFindRender()` / `cfFindGo(key)`.
 - **v3.84 (8 Dec 2026) - Query Type All / None:** two pills after the Type checkboxes (`#qTypeAll`): **All** ticks every type, **None** unticks them all; the pill lights up when that state is set.
 - **v3.83 (8 Dec 2026) - Query Month pick:** a **Month** dropdown (`#qMonth`, Jan-Dec) after the Year dropdown in the Query date presets sets the 1st to the last day of that month. It uses the year shown in Year, else the year of From, else this year. When one whole month is set, Year shows its year and Month its month, so changing Year keeps the month (e.g. Oct 2026 -> Oct 2025). Month back to 'Month' sets the whole year. Helpers `qMonthRange()` / `qMonthOf()`.
 - **v3.82 (8 Dec 2026) - "Monthly %" label off the line:** in the `%` chart the gap between the % line and the monthly bars grows from 6 to 16 (viewBox units), and the "Monthly %" label sits in the middle of that gap, so it no longer covers the line when the line dips low.
@@ -1068,7 +1069,8 @@ year is labelled `YTD` under its year; any other part year shows its month count
     the one picked key (the deepest level), so the chart, R12M and Month detail code
     read it unchanged. `cfPathOf(key)` walks `CF_UP` to the top, `renderCfPath()` draws
     the three selects from `cfSel`, `cfPick(key)` is the single entry point (one
-    `change` listener on `#cfpath`). Check: `_verify_cfpath.py [shot]` (untracked, 40
+    `change` listener on `#cfpath`). Since v3.85 a **Search** box (`#cfFind`) at the end
+    of the row finds any entry by name and calls `cfPick(key)`. Check: `_verify_cfpath.py [shot]` (untracked, 40
     checks: level contents, show/hide per level, the `+ Detail` ask state, step back,
     sibling switch, category = sum of labels and label = sum of details every year,
     refresh keeps the path, Month detail opens the picked detail's label, R12M, phone fit).

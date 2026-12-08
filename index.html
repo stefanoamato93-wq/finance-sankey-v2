@@ -230,10 +230,25 @@
   .cfpath select.ask{border-style:dashed; color:var(--muted); background:transparent;}
   .cfpath .cfsep{color:var(--muted); font-size:13px;}
   .cfpath [hidden]{display:none !important;}
+/* search box in the picker row (v3.85) */
+.cfsearch{position:relative; display:inline-flex; align-items:center; margin-left:auto; flex:0 1 190px; min-width:0;}
+.cfsearch svg{position:absolute; left:8px; width:14px; height:14px; fill:none; stroke:var(--muted); stroke-width:1.7; stroke-linecap:round; pointer-events:none;}
+.cfsearch input{height:30px; width:100%; padding:0 8px 0 28px; font-size:12px; font-family:inherit; border-radius:8px; border:1px solid var(--grid); background:transparent; color:inherit; min-width:0;}
+.cfsearch input:focus{outline:none; border-color:#25603f; background:#1b3a2b;}
+.cffind{position:absolute; top:34px; right:0; z-index:40; list-style:none; margin:0; padding:4px; min-width:240px; max-width:min(320px,90vw); max-height:300px; overflow:auto; background:var(--panel); border:1px solid var(--grid); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.45);}
+.cffind li{display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:7px; cursor:pointer; font-size:12.5px;}
+.cffind li.on, .cffind li:hover{background:#1b3a2b;}
+.cffind .dot{flex:0 0 8px; height:8px; border-radius:50%;}
+.cffind .nm{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.cffind .nm b{color:#fff; font-weight:600;}
+.cffind .pt{flex:0 1 auto; color:var(--muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:45%;}
+.cffind .none{color:var(--muted); cursor:default;}
+.cffind .none:hover{background:transparent;}
   /* phone: the path stays on one row; the selects shrink to share it (long names clip in
      the closed select, the open list still shows them in full) */
   @media (max-width:680px){ .cfpath{flex-wrap:nowrap; gap:4px;}
-    .cfpath select{flex:0 1 auto; max-width:none; padding:0 4px;} .cfbhead h2{white-space:nowrap;} }
+    .cfpath select{flex:0 1 auto; max-width:none; padding:0 4px;} .cfbhead h2{white-space:nowrap;}
+.cfsearch{flex:1 1 70px;} .cfsearch input{font-size:16px; padding-right:4px;} .cffind{min-width:220px;} }
   #cfbars text{font-variant-numeric:tabular-nums;}
   #cfbars .hit{fill:transparent; cursor:pointer;}
   #cfbars .hit:hover{fill:rgba(255,255,255,.035);}
@@ -1502,6 +1517,12 @@
     <select id="cfSel2" aria-label="Label" title="The whole category, or one of its labels" hidden></select>
     <span class="cfsep" id="cfSep3" aria-hidden="true" hidden>&rsaquo;</span>
     <select id="cfSel3" aria-label="Detail" title="Drill into one detail of this label" hidden></select>
+    <!-- search (v3.85): type part of a category, label or detail name, pick it from the list -->
+    <span class="cfsearch" id="cfSearch">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input type="search" id="cfFind" placeholder="Search" autocomplete="off" aria-label="Search a category, label or detail" aria-controls="cfFindList" aria-expanded="false">
+      <ul class="cffind" id="cfFindList" role="listbox" hidden></ul>
+    </span>
   </nav>
   <!-- From / To (9 Nov 2026): the months shown in the month view (max 144) and in R12M -->
   <div class="cfrange" id="cfRange" style="display:none">
@@ -1705,7 +1726,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.84';
+const APP_VER='v3.85';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -3557,6 +3578,34 @@ function renderCfPath(){
 function cfPick(key){
   cfSel=CF_OPTS.has(key) ? key : '';
   renderCfPath(); hideTip(); renderCashBars();
+}
+/* search (v3.85): every picker entry (totals, categories, labels, details) whose name
+   holds the typed text, accents and case ignored; names that START with it come first,
+   then the higher levels. Each row shows its path (Needs › HOUSING) so two details with
+   the same name are told apart. Picking one = cfPick, same as the selects. */
+const cfNorm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let cfFindHits=[], cfFindAt=0;
+function cfFindRender(){
+  const inp=document.getElementById('cfFind'), ul=document.getElementById('cfFindList'); if(!inp||!ul) return;
+  const q=cfNorm(inp.value.trim());
+  if(!q){ ul.hidden=true; ul.innerHTML=''; cfFindHits=[]; inp.setAttribute('aria-expanded','false'); return; }
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const hits=[];
+  CF_OPTS.forEach((v,k)=>{ const n=cfNorm(v.label), i=n.indexOf(q); if(i<0) return;
+    hits.push({k, v, i, d:cfPathOf(k).length}); });
+  hits.sort((a,b)=> (a.i>0)-(b.i>0) || a.d-b.d || (a.v.label<b.v.label?-1:1));
+  cfFindHits=hits.slice(0,30); cfFindAt=0;
+  const mark=(s,i)=> esc(s.slice(0,i))+'<b>'+esc(s.slice(i,i+q.length))+'</b>'+esc(s.slice(i+q.length));
+  ul.innerHTML=cfFindHits.length ? cfFindHits.map((h,j)=>{
+      const up=cfPathOf(h.k).slice(0,-1).map(x=>(CF_OPTS.get(x)||{label:''}).label).join(' \u203a ');
+      return `<li role="option" data-k="${esc(h.k)}" class="${j?'':'on'}"><span class="dot" style="background:${esc(h.v.color)}"></span><span class="nm">${mark(h.v.label,h.i)}</span>${up?`<span class="pt">${esc(up)}</span>`:''}</li>`;
+    }).join('') : '<li class="none">No match</li>';
+  ul.hidden=false; inp.setAttribute('aria-expanded','true');
+}
+function cfFindGo(k){
+  const inp=document.getElementById('cfFind'), ul=document.getElementById('cfFindList');
+  inp.value=''; ul.hidden=true; ul.innerHTML=''; cfFindHits=[]; inp.setAttribute('aria-expanded','false'); inp.blur();
+  cfPick(k);
 }
 /* ---- R12M mode: rolling 12-month stacked areas, one point per month ---------
    The R12M pill next to the picker swaps the yearly bars for a monthly x axis where
@@ -8294,6 +8343,23 @@ function initControlsOnce(){
   /* chart picker, drilled one level at a time: Overview › category › label › detail */
   document.getElementById('cfpath').addEventListener('change',e=>{
     if(e.target && e.target.tagName==='SELECT') cfPick(e.target.value); });
+  /* search box (v3.85): type -> list, arrows + Enter or tap a row, Esc clears */
+{ const inp=document.getElementById('cfFind'), ul=document.getElementById('cfFindList');
+  inp.addEventListener('input', cfFindRender);
+  inp.addEventListener('focus', cfFindRender);
+  inp.addEventListener('click', e=>e.stopPropagation());
+  inp.addEventListener('keydown', e=>{
+    if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); inp.value=''; cfFindRender(); inp.blur(); return; }
+    if(!cfFindHits.length) return;
+    if(e.key==='ArrowDown' || e.key==='ArrowUp'){ e.preventDefault();
+      cfFindAt=(cfFindAt+(e.key==='ArrowDown'?1:-1)+cfFindHits.length)%cfFindHits.length;
+      [...ul.children].forEach((li,j)=>li.classList.toggle('on',j===cfFindAt));
+      ul.children[cfFindAt].scrollIntoView({block:'nearest'}); }
+    else if(e.key==='Enter'){ e.preventDefault(); cfFindGo(cfFindHits[cfFindAt].k); } });
+  /* pointerdown, not click: picks before the input's blur hides the list */
+  ul.addEventListener('pointerdown', e=>{ const li=e.target.closest('li[data-k]'); if(!li) return;
+    e.preventDefault(); e.stopPropagation(); cfFindGo(li.dataset.k); });
+  inp.addEventListener('blur', ()=> setTimeout(()=>{ ul.hidden=true; inp.setAttribute('aria-expanded','false'); }, 120)); }
   /* R12M on/off keeps the From / To range: month view -> R12M takes the months on screen;
      R12M -> bars opens the month view on the same range (max 144 months, To side wins) */
   document.getElementById('cfRoll').addEventListener('change',e=>{ cfRoll=e.target.checked;
