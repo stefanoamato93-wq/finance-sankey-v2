@@ -52,6 +52,20 @@
   .holdbtns{margin:8px 0 4px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
   .holdbtns button{background:var(--grid); color:var(--ink); border:0; border-radius:6px; padding:6px 12px; cursor:pointer; font:inherit;}
   .holdbox .sub{font-size:12px; color:var(--muted);}
+  /* v3.74 Yearly yield (XIRR) box on Net Worth */
+  .yldbox{margin:14px 0 4px; background:var(--panel); border:1px solid var(--grid); border-radius:10px; padding:10px 12px; color:var(--ink);}
+  .yldbox .yh{font-size:13px; color:var(--muted); margin-bottom:6px;}
+  .yldrow{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(60px,1fr) 62px; gap:4px 10px; align-items:center; padding:5px 0; border-top:1px solid var(--grid);}
+  .yldrow:first-of-type{border-top:0;}
+  .yldrow .yn{min-width:0; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .yldrow .yn small{display:block; font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis;}
+  .yldrow .yb{height:8px; border-radius:4px; background:#1b2336; overflow:hidden;}
+  .yldrow .yb i{display:block; height:100%; border-radius:4px; background:#7fd0a3;}
+  .yldrow .yb i.neg{background:var(--taxes);}
+  .yldrow .yv{text-align:right; font-weight:600; font-variant-numeric:tabular-nums; font-size:13px; color:#7fd0a3;}
+  .yldrow .yv.neg{color:var(--taxes);} .yldrow .yv.na{color:var(--muted); font-weight:400;}
+  .yldrow.tot .yn{font-weight:600;}
+  .yldbox .sub{font-size:11.5px; color:var(--muted); margin-top:6px;}
   #gate{position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
         background:var(--bg); color:var(--ink); padding:24px;}
   #gate[hidden]{display:none;}
@@ -3221,7 +3235,8 @@ function buildNetWorth(){
     (isMap ? '' :
     `<button type="button" data-nwall="open"${allOpen?' disabled':''}>Expand all</button>`+
     `<button type="button" data-nwall="close"${noneOpen?' disabled':''}>Collapse all</button>`)+`</div>`+
-    (isMap ? mapHtml : `<div class="nwgrid">`+table('Assets','assets',A)+table('Liabilities','liab',L)+`</div>`)+holdingsBox(esc, px);
+    (isMap ? mapHtml : `<div class="nwgrid">`+table('Assets','assets',A)+table('Liabilities','liab',L)+`</div>`)+
+    nwYieldBox(rows, holds, nowD, esc, rowGain)+holdingsBox(esc, px);
   holdingsWire(wrap);
   if(isMap){
     const capEl=document.getElementById('nwmapcap');
@@ -8068,6 +8083,59 @@ function nwGains(holds, liveHold, nowMi, rate){
   const pc=(g,b)=> b>0.5 ? g/b : null;
   if(bad) n=0;
   return {n, m:[T.m[0],pc(T.m[0],T.m[1])], y:[T.y[0],pc(T.y[0],T.y[1])], a:[T.a[0],pc(T.a[0],T.a[1])], tax};
+}
+/* v3.74 (8 Dec 2026): XIRR = the yearly rate r at which the money put in, each month on its
+   own date, grows to the value today: sum of c / (1+r)^t = 0 (t in years). Money put in is
+   minus, money taken out and the value today are plus. Bisection on -99%..+1000%; null when
+   there is no answer (e.g. more taken out than put in and nothing left). cf = [{t, v}] */
+function nwXirr(cf){
+  const f=r=>{ let s=0; for(const c of cf) s+=c.v/Math.pow(1+r,c.t); return s; };
+  let lo=-0.99, hi=10, flo=f(lo); const fhi=f(hi);
+  if(!isFinite(flo) || !isFinite(fhi) || flo*fhi>0) return null;
+  for(let i=0;i<200;i++){ const m=(lo+hi)/2, fm=f(m);
+    if(Math.abs(fm)<1e-6 || hi-lo<1e-9) return m;
+    if(flo*fm<0) hi=m; else { lo=m; flo=fm; } }
+  return (lo+hi)/2;
+}
+/* v3.74: the "Yearly yield (XIRR)" box on Net Worth: every asset that grows in value (live
+   holdings and holdings with APPRECIATION rows, the same rows that show an all-time gain),
+   best first, plus all of them together. Money put in = every row except APPRECIATION, put
+   in the middle of its month; value = the live value, or the balance. */
+function nwYieldBox(rows, holds, nowD, esc, rowGain){
+  const byHk={}; holds.forEach(h=>{ byHk[h.vary+'|'+h.acd+'|'+h.acct+'|'+h.cat]=h; });
+  const nowMi=nowD.getFullYear()*12+nowD.getMonth();
+  const dim=new Date(nowD.getFullYear(), nowD.getMonth()+1, 0).getDate();
+  const nowF=nowMi+(nowD.getDate()-0.5)/dim;   // today, in months
+  const cfOf=(inflows, V)=>{ const ks=Object.keys(inflows).map(Number).filter(k=>k<=nowMi && Math.abs(inflows[k])>0.005).sort((a,b)=>a-b);
+    if(!ks.length) return null; const m0=ks[0]+0.5;
+    const cf=ks.map(k=>({t:Math.max(0,Math.min(nowF, k+0.5)-m0)/12, v:-inflows[k]}));
+    const tN=Math.max(0,nowF-m0)/12; cf.push({t:tN, v:V});
+    return {cf, yrs:tN}; };
+  const items=[], allIn={}; let allV=0;
+  rows.forEach(r=>{
+    if(r.cat==='LIABILITIES' || !rowGain(r)) return;
+    const h=byHk[r.hk]; if(!h || !h.inflow) return;
+    const c=cfOf(h.inflow, r.v); if(!c) return;
+    const x=c.yrs>0.02 ? nwXirr(c.cf) : null;
+    const hasAcd=r.acd && r.acd!=='\u2014';
+    items.push({nm:cap(hasAcd ? r.acd : r.cat), ac:cap(r.acct), x, yrs:c.yrs, all:(r.v-r.inv)/r.inv});
+    for(const k in h.inflow) allIn[k]=(allIn[k]||0)+h.inflow[k]; allV+=r.v;
+  });
+  if(!items.length) return '';
+  items.sort((a,b)=>(b.x==null?-1e9:b.x)-(a.x==null?-1e9:a.x));
+  const ca=cfOf(allIn, allV), xa=ca && ca.yrs>0.02 ? nwXirr(ca.cf) : null;
+  const mx=Math.max(0.0001, ...items.map(i=>i.x==null?0:Math.abs(i.x)), xa==null?0:Math.abs(xa));
+  const pc=v=>(v<0?'\u2212':'+')+Math.abs(v*100).toFixed(1).replace('.',',')+'%';
+  const yr=y=> y<1 ? Math.max(1,Math.round(y*12))+' m' : y.toFixed(1).replace('.',',')+' y';
+  const row=(i,tot)=>`<div class="yldrow${tot?' tot':''}"><div class="yn">${esc(i.nm)}`+
+    `<small>${tot?'':esc(i.ac)+' \u00B7 '}${yr(i.yrs)} \u00B7 ${pc(i.all)} all time${i.yrs<1?' \u00B7 under 1 year':''}</small></div>`+
+    `<div class="yb">${i.x==null?'':`<i class="${i.x<0?'neg':''}" style="width:${Math.min(100,Math.abs(i.x)/mx*100).toFixed(1)}%"></i>`}</div>`+
+    `<div class="yv${i.x==null?' na':i.x<0?' neg':''}">${i.x==null?'\u2014':pc(i.x)}</div></div>`;
+  const inv=rows.filter(r=>r.cat!=='LIABILITIES' && rowGain(r) && byHk[r.hk] && byHk[r.hk].inflow).reduce((s,r)=>s+r.inv,0);
+  const tot=ca ? row({nm:'All together', x:xa, yrs:ca.yrs, all:inv>0.5 ? (allV-inv)/inv : 0}, true) : '';
+  return `<div class="yldbox" id="yldbox"><div class="yh">Yearly yield (XIRR) \u00B7 best first</div>`+
+    items.map(i=>row(i,false)).join('')+tot+
+    `<div class="sub">XIRR = the yearly rate that turns each sum you put in, from its own month, into the value today. Under 1 year it swings a lot.</div></div>`;
 }
 /* the "Shares held" box under the Net Worth table (edit, add, remove, save) */
 function holdingsBox(esc, px){   // esc / px: buildNetWorth's own formatters
