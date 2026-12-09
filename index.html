@@ -584,6 +584,10 @@
 .nw .cgain{font-size:11px; font-weight:600; margin-right:10px; white-space:nowrap;}
 .nw .cgain.pos{color:#7fd0a3;} .nw .cgain.neg{color:#ff8a8a;}
 /* v3.92: category row: all-time % on top, yearly yield small under it */
+/* v3.94: category row = name on the left, gains pushed to the right of the name cell */
+.nw tr.cgroup td.t .cgw{display:flex; align-items:baseline; gap:6px; min-width:0;}
+.nw tr.cgroup td.t .tn{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.nw tr.cgroup td.t .cgain{margin-left:auto; margin-right:0; flex:0 0 auto;}
 .nw .cgain .cgy{font-size:inherit; font-weight:600; color:#7fd0a3; margin-left:4px;}
 .nw .cgain .cgy::before{content:'\00B7'; margin-right:4px; color:var(--muted);}
 .nw .cgain .cgy.neg{color:#ff8a8a;} .nw .cgain .cgy.young{opacity:.5;}
@@ -1737,7 +1741,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.93';
+const APP_VER='v3.94';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -3232,9 +3236,10 @@ function buildNetWorth(){
       const cl=G.m[cat].slice().sort(cls==='liab' ? (a,b)=>a.v-b.v : (a,b)=>b.v-a.v);
       const open=nwOpen.has(cat);
       t+=`<tr class="sub cgroup" data-cat="${esc(cat)}" tabindex="0" role="button" aria-expanded="${open}">`+
-         `<td class="t"><span class="tw">${open?'\u25BE':'\u25B8'}</span>${esc(gLab(cat))}</td>`+
-         // v3.50: the all-time % sits just left of the amount, in the value cell
-         vcell(sumV(cl)).replace(/^<td class="val[^"]*">/, m=>m+(byAcct ? '' : grpPctX(cl)))+`</tr>`;
+         // v3.94: the gains sit at the right end of the NAME cell (it has the room), so the
+         // value column keeps its width and the amount is never cut
+         `<td class="t"><span class="cgw"><span class="tn"><span class="tw">${open?'\u25BE':'\u25B8'}</span>${esc(gLab(cat))}</span>${byAcct ? '' : grpPctX(cl)}</span></td>`+
+         vcell(sumV(cl))+`</tr>`;
       if(open) cl.forEach(r=>{
         // sub-line always shown, even when it repeats the account (e.g. Cash / Cash)
         // live rows: "LIVE · Vwce · 1.091 × 170,61" (shares from LIST, price from GOOGLEFINANCE)
