@@ -415,6 +415,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.93 (9 Dec 2026) - category XIRR on the same line:** the category row reads `+37,6% · +11,2%/y` on one line, same size, instead of the XIRR small under the all-time %.
 - **v3.92 (9 Dec 2026) - XIRR on category rows:** in the By category table, each closed category row (Stocks, Pension Fund, Real Estate, Emergency Fund...) shows its yearly yield under the all-time %, small (`grpPctX`, class `cgx` / `cgy`): one XIRR on all its holdings joined (`xOf`, same as the row XIRR). Faded when held under 1 year. The Area map keeps only the all-time %.
 - **v3.91 (9 Dec 2026) - new app icon:** rising bars + green trend arrow on a deep-teal tile (Chrome tab, home screen, install). Icon links cache-busted with `?v=3.91`.
 - **v3.90 (8 Dec 2026) - one size for all grey lines:** `nwFitLive()` fits each live / gain line, then gives all of them the smallest size found (open rows only), so short lines (e.g. VALL, Trade Republic) are no longer bigger than the rest.
