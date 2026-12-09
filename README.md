@@ -313,9 +313,11 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
 - **localStorage keys** use the `fs2-` prefix instead of `finance-sankey-` (e.g.
   `fs2-cache-v2`, `fs2-plan-v1`), so v1 and v2 can share the github.io origin without
   overwriting each other.
-- **Icons:** `favicon.svg` (teal square, v1's mini Sankey, white "2" badge),
-  `icon-192/512/180.png` rendered from it (`finance-v2-plan\tools\render_icons.py`),
-  `manifest.webmanifest` ("Finance v2").
+- **Icons (since v3.91):** `favicon.svg` (rounded deep-teal tile, three rising bars and a
+  green up-trend arrow), `icon-192/512/180.png` = full-bleed version (art at 82%, maskable safe),
+  rendered with headless Chrome by `Kiro Playground\_scratch\icons\make_icons.py`.
+  The `<link>` tags carry `?v=3.91` so Chrome drops its cached tab icon; bump it on the next
+  icon change. `manifest.webmanifest` ("Personal Finance").
 
 The rest of this README is v1's, still accurate for the pages and charts (key names
 now carry the `fs2-` prefix).
@@ -413,6 +415,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.91 (9 Dec 2026) - new app icon:** rising bars + green trend arrow on a deep-teal tile (Chrome tab, home screen, install). Icon links cache-busted with `?v=3.91`.
 - **v3.90 (8 Dec 2026) - one size for all grey lines:** `nwFitLive()` fits each live / gain line, then gives all of them the smallest size found (open rows only), so short lines (e.g. VALL, Trade Republic) are no longer bigger than the rest.
 - **v3.89 (8 Dec 2026) - no 1px cut:** `nwFitLive()` shrinks the grey line until it fits exactly (it allowed 1px over, which showed a `…` on the Priamo Pension Fund line).
 - **v3.88 (8 Dec 2026) - live line uncut on phone:** at 680px or less the `shares × price` part of a live row's grey line (`.qp`) is hidden, so `LIVE · VWCE · +60.145 (+49,7%) · +13,9%/y` fits without the `…` cut. Laptop keeps it.
