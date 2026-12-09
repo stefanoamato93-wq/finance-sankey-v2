@@ -415,6 +415,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.95 (9 Dec 2026) - phone: full category names:** the phone value column is 27% wide (was 38%) and the category gains are 10.5px, so Pension Fund and Emergency Fund fit next to `+x% · +y%/y` without "…".
 - **v3.94 (9 Dec 2026) - category gains in the name cell:** v3.93 put `+37,7% · +12,9%/y` in the fixed-width value column, so on the phone the amount was cut (400… / 48.7…). The gains now sit at the right end of the category NAME cell (flex, `margin-left:auto`), and the value cell holds only the amount.
 - **v3.93 (9 Dec 2026) - category XIRR on the same line:** the category row reads `+37,6% · +11,2%/y` on one line, same size, instead of the XIRR small under the all-time %.
 - **v3.92 (9 Dec 2026) - XIRR on category rows:** in the By category table, each closed category row (Stocks, Pension Fund, Real Estate, Emergency Fund...) shows its yearly yield under the all-time %, small (`grpPctX`, class `cgx` / `cgy`): one XIRR on all its holdings joined (`xOf`, same as the row XIRR). Faded when held under 1 year. The Area map keeps only the all-time %.
