@@ -415,6 +415,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   every row gets the new 12 months at its December amount (`planExtendRows()`, months already
   there are kept). **Remove YYYY** shortens the plan; the amounts stay and return if the year
   is added again.
+- **v3.97 (10 Dec 2026) - Query chips match whole words:** a search chip now matches a whole word in account, label, detail, type, group or category 2 (`T` finds the value T, not every name with a T in it). Text still being typed matches anywhere (`q.part`), so the list keeps filtering live.
 - **v3.96 (10 Dec 2026) - Query search AND / OR:** two pills **AND | OR** (`#qWMode`, `q.wmode`, saved) next to the Query Search box. AND (default) = every chip must match; OR = any chip is enough. The summary joins the words with "or" in OR mode.
 - **v3.95 (9 Dec 2026) - phone: full category names:** the phone value column is 27% wide (was 38%) and the category gains are 10.5px, so Pension Fund and Emergency Fund fit next to `+x% · +y%/y` without "…".
 - **v3.94 (9 Dec 2026) - category gains in the name cell:** v3.93 put `+37,7% · +12,9%/y` in the fixed-width value column, so on the phone the amount was cut (400… / 48.7…). The gains now sit at the right end of the category NAME cell (flex, `margin-left:auto`), and the value cell holds only the amount.
@@ -817,7 +818,7 @@ DETAIL / ACCOUNT / TRENDS / FIELD OCCURRENCES blocks).
     typed words into chips, each with an `×`; Backspace in the empty box removes the last chip.
     While typing, up to 8 **suggestions** (labels, details, accounts containing the text,
     matching start first, then most used, the match highlighted) drop down; tap one (or arrow
-    keys + Enter) to add it as one chip. Since v3.96 the **AND | OR** pills pick the rule: AND = every chip must appear; OR = any chip is enough. With AND, every chip must appear (substring, any case) in the
+    keys + Enter) to add it as one chip. Since v3.96 the **AND | OR** pills pick the rule: AND = every chip must appear; OR = any chip is enough. Since v3.97 a chip matches a whole word only; text still being typed matches anywhere. With AND, every chip must appear (substring, any case) in the
     row's account, label, detail, type, group or category 2.
   - **Pickers** (added 10 Oct 2026, replaced the typed `%` / `!` / comma syntax): one button per
     field, **Label, Detail, Account, Group, Category 2**, showing `Any`, the picked value,
