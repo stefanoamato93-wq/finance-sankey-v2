@@ -213,6 +213,11 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   only; the month view tags it "Plan", shows its savings % points like any whole month, the tooltip
   says "(plan)", and drops the to-the-day bar next to it). Other pages keep
   the current month real.
+- **Cash Flow current month = end-of-month plan (v3.98, 11 Dec 2026, always, pill or not):**
+  when the period includes the month in progress, the Sankey, the cards, the detail panel and
+  its trend use `cfSrc()`: per label the bigger of actual so far and plan (`mixMonth()` /
+  `mixDetail()`, same rule as Plan and Trends). Past months stay actual. The period label adds
+  "· <month> as plan (end of month)".
 - Marks: Savings bars faded + "Plan" / "+Plan"; Compare pickers "(plan)" and a "· Plan" column
   header; Cash Flow period label "· Plan from …"; Years Paid = forecast net worth / T12M
   expenses, dashed after Now. Saved per browser (`fs2-planview-v1`).

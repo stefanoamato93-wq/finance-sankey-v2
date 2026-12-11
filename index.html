@@ -1748,7 +1748,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.97';
+const APP_VER='v3.98';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -2060,9 +2060,25 @@ function showTip(e,html){ tip.innerHTML=html; tip.style.opacity=1; tip.style.lef
 function hideTip(){ tip.style.opacity=0; }
 const miLabel=mi=> ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][((mi%12)+12)%12]+' '+Math.floor(mi/12);
 
+/* v3.98 (11 Dec 2026): on Cash Flow the month in progress reads as its END-OF-MONTH plan:
+   per label the bigger of actual so far and plan (mixMonth / mixDetail, same rule as Plan
+   and Trends). Past months stay actual. Feeds computeLinks, detailFor and seriesOf. */
+let CF_MIX=null;
+function cfCm(){ const d=new Date(), cm=d.getFullYear()*12+d.getMonth();
+  if(typeof PLAN==='undefined' || !DATA.length || cm<META.minMi || cm>META.maxMi || pvMi(cm)) return null;
+  if(!PLAN && !planEnsure()) return null;
+  return PLAN && PLAN.rows ? cm : null; }
+function cfSrc(){
+  const cm=cfCm(); if(cm==null) return {data:DATA, detail:DETAIL, cm:null};
+  const fc=fcGet(), px=amznPrice(), fp=[cm, PLAN.at, JSON.stringify(fc), px||0, PLAN.rows.length].join('|');
+  if(CF_MIX && CF_MIX.d===DATA && CF_MIX.t===DETAIL && CF_MIX.fp===fp) return CF_MIX.v;
+  const P=planToData(PLAN.rows, fc, px, cm, cm);
+  const v={data:mixMonth(DATA, P.data, cm), detail:mixDetail(DETAIL, P.detail, cm), cm};
+  CF_MIX={d:DATA, t:DETAIL, fp, v}; return v;
+}
 function computeLinks(miF,miT){
   const incLeaf={}, incGrpOf={}, expLeaf={}, expGrpOf={}, monthsSeen={};
-  DATA.forEach(([mi,kind,grp,leaf,val])=>{
+  cfSrc().data.forEach(([mi,kind,grp,leaf,val])=>{
     if(mi<miF||mi>miT) return; monthsSeen[mi]=1;
     if(kind==='I'){ incLeaf[leaf]=(incLeaf[leaf]||0)+val; incGrpOf[leaf]=grp; }
     else { expLeaf[leaf]=(expLeaf[leaf]||0)+(-val); expGrpOf[leaf]=grp; }
@@ -2196,7 +2212,7 @@ function ghostLinks(raw, res){
 }
 function detailFor(leaf){
   const d={};
-  DETAIL.forEach(([mi,lf,dn,v])=>{ if(lf===leaf && mi>=curMiF && mi<=curMiT) d[dn]=(d[dn]||0)+v; });
+  cfSrc().detail.forEach(([mi,lf,dn,v])=>{ if(lf===leaf && mi>=curMiF && mi<=curMiT) d[dn]=(d[dn]||0)+v; });
   return Object.entries(d).filter(([,v])=>v>0).sort((a,b)=>rankCmp('D|'+leaf+'|'+a[0],'D|'+leaf+'|'+b[0]));   // Stable_Order
 }
 
@@ -2381,12 +2397,12 @@ function childrenOf(p){
    Leaves/details delegate to the pure monthlySeries(); groups, the hubs and
    Savings aggregate from DATA (savings = income + expenses, expenses stored negative). */
 function seriesOf(p, miF, miT){
-  const f = (miF==null) ? curMiF : miF, t = (miT==null) ? curMiT : miT;
-  if(p.kind==='detail')  return monthlySeries('detail',  p.name, f, t, DATA, DETAIL);
-  if(p.kind==='income')  return monthlySeries('income',  p.name, f, t, DATA, DETAIL);
-  if(p.kind==='expense') return monthlySeries('expense', p.name, f, t, DATA, DETAIL);
+  const f = (miF==null) ? curMiF : miF, t = (miT==null) ? curMiT : miT, S=cfSrc();
+  if(p.kind==='detail')  return monthlySeries('detail',  p.name, f, t, S.data, S.detail);
+  if(p.kind==='income')  return monthlySeries('income',  p.name, f, t, S.data, S.detail);
+  if(p.kind==='expense') return monthlySeries('expense', p.name, f, t, S.data, S.detail);
   const sums={};
-  DATA.forEach(([mi,k,grp,leaf,val])=>{
+  S.data.forEach(([mi,k,grp,leaf,val])=>{
     if(mi<f||mi>t) return;
     if(p.kind==='savings'){ sums[mi]=(sums[mi]||0)+val; return; }
     let hit=false;
@@ -7657,6 +7673,7 @@ function buildSankey(){
     for(const g in res.expGrp) res.expGrp[g]/=res.months;
     plabel += ` · per-month average over ${res.months} month${res.months>1?'s':''}`;
   }
+  const cfm=cfCm(); if(cfm!=null && cfm>=curMiF && cfm<=curMiT) plabel += ` · ${miLabel(cfm)} as plan (end of month)`;
   if(pvMi(curMiT)) plabel += ` · Plan from ${miLabel(Math.max(curMiF, META.planFromMi))}`;
   document.getElementById('periodLabel').textContent=plabel;
   paintTotals(res); render(res);
