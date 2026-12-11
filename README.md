@@ -213,6 +213,9 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   only; the month view tags it "Plan", shows its savings % points like any whole month, the tooltip
   says "(plan)", and drops the to-the-day bar next to it). Other pages keep
   the current month real.
+- **Net Worth privacy eye (v3.99, 11 Dec 2026):** a line eye icon next to "Net worth" in the
+  hero card blurs ONLY the hero number (`.big.blur`, CSS blur). Tap again to show it. Saved per
+  browser in `fs2-nwpriv-v1`. Chart, chips and tables are not touched.
 - **Cash Flow current month = end-of-month plan (v3.98, 11 Dec 2026, always, pill or not):**
   when the period includes the month in progress, the Sankey, the cards, the detail panel and
   its trend use `cfSrc()`: per label the bigger of actual so far and plan (`mixMonth()` /
