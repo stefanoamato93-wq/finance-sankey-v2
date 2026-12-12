@@ -1490,6 +1490,7 @@
     <option value="month">Month</option>
     <option value="year">Year</option>
     <option value="all">All time</option>
+    <option value="custom">Custom</option>
   </select>
   <select id="year" aria-label="Year"></select>
   <select id="month" aria-label="Month"></select>
@@ -1519,7 +1520,6 @@
   </div>
 </div>
 
-<div class="period" id="periodLabel"></div>
 <div class="totals" id="totals"></div>
 <div class="swipehint" id="swipehint">Swipe the diagram sideways to see it all â†’</div>
 <div class="wrap framed"><svg id="sankey" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet"></svg><div class="sklist" id="skList" hidden></div></div>
@@ -1765,7 +1765,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v4.01';
+const APP_VER='v4.02';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -2855,7 +2855,8 @@ const anchorMi=()=> (+yearEl.value)*12 + (+monthEl.value) - 1;
 const dragStep=()=> modeEl.value==='year' ? 12 : 1;
 /* clamp the anchor so the window never shrinks against the start of the data */
 function clampAnchor(mi){
-  const lo = modeEl.value==='trailing' ? Math.min(META.maxMi, META.minMi+11) : META.minMi;
+  const lo = modeEl.value==='trailing' ? Math.min(META.maxMi, META.minMi+11)
+           : modeEl.value==='custom' ? Math.min(META.maxMi, META.minMi+(hiIdx-loIdx)) : META.minMi;
   return Math.max(lo, Math.min(META.maxMi, mi));
 }
 /* move the window so its anchor (end month; any month of the year in Year mode) is mi */
@@ -2868,12 +2869,24 @@ function moveWindowTo(mi){
   build(); return true;
 }
 let dragAnchor=0;
-function beginDrag(onTrack,clientX){
+/* v4.02 Custom period: dragging ONE handle (in any mode) switches to Custom and moves
+   only that end; in Custom the band keeps its width and slides, the pickers move it too */
+function toCustom(){ if(modeEl.value!=='custom'){ modeEl.value='custom'; t12El.checked=false; } }
+function beginDrag(onTrack,clientX,target){
+  if(target===hLo || target===hHi){ toCustom(); drag = loIdx===hiIdx ? 'pick' : target===hLo?'lo':'hi'; return; }
   if(modeEl.value==='all') return;
   if(onTrack) moveWindowTo(idxFromX(clientX)+META.minMi);
   drag='band'; dragStart=idxFromX(clientX); dragAnchor=anchorMi(); }
 function moveDrag(clientX){
   if(!drag) return;
+  if(drag==='pick'){ const i=idxFromX(clientX); if(i===loIdx) return; drag = i<loIdx ? 'lo' : 'hi'; }   // both handles on one month: the drag direction picks the end
+  if(drag==='lo' || drag==='hi'){
+    const i=idxFromX(clientX), prev=loIdx+'|'+hiIdx;
+    if(drag==='lo') setSlider(Math.min(i,hiIdx), hiIdx); else setSlider(loIdx, Math.max(i,loIdx));
+    setAnchor(META.minMi+hiIdx);
+    if(loIdx+'|'+hiIdx!==prev) build();
+    return;
+  }
   const st=dragStep(), d=Math.round((idxFromX(clientX)-dragStart)/st)*st;   // whole months / whole years
   moveWindowTo(dragAnchor+d);
 }
@@ -2883,7 +2896,7 @@ function endDrag(){ drag=null; }
    where the browser reclaimed the gesture for panning). Captured moves still bubble. */
 const onWindow=t=> t===hLo || t===hHi || t===rFill;
 dualEl.addEventListener('pointerdown',e=>{
-  beginDrag(!onWindow(e.target), e.clientX);
+  beginDrag(!onWindow(e.target), e.clientX, e.target);
   if(e.pointerId!=null && dualEl.setPointerCapture){ try{ dualEl.setPointerCapture(e.pointerId); }catch(_){} }
   e.preventDefault();
 });
@@ -2894,7 +2907,7 @@ window.addEventListener('pointercancel',endDrag);
    touchstart's preventDefault could cancel the in-flight pointer sequence and kill the drag */
 if(!window.PointerEvent){
   const tx=e=> e.touches && e.touches[0] ? e.touches[0].clientX : (e.changedTouches&&e.changedTouches[0]?e.changedTouches[0].clientX:0);
-  dualEl.addEventListener('touchstart',e=>{ beginDrag(!onWindow(e.target),tx(e)); e.preventDefault(); },{passive:false});
+  dualEl.addEventListener('touchstart',e=>{ beginDrag(!onWindow(e.target),tx(e),e.target); e.preventDefault(); },{passive:false});
   window.addEventListener('touchmove',e=>{ if(drag){ moveDrag(tx(e)); e.preventDefault(); } },{passive:false});
   window.addEventListener('touchend',endDrag);
   window.addEventListener('touchcancel',endDrag);
@@ -2904,6 +2917,7 @@ function presetRange(){
   if(mode==='all') return [META.minMi, META.maxMi];
   if(mode==='year') return [y*12, Math.min(META.maxMi, y*12+11)];
   const mi=y*12+(m-1);
+  if(mode==='custom'){ const w=hiIdx-loIdx, end=Math.max(META.minMi+w, Math.min(META.maxMi, mi)); return [end-w, end]; }
   if(mode==='month') return [mi, mi];
   return [Math.max(META.minMi, mi-11), mi];
 }
@@ -7733,7 +7747,9 @@ function buildSankey(){
      drives the greyed stubs and res.ghosts their dimmed connectors. */
   const res=applySelection(raw, deselected);
   res.ghosts=ghostLinks(raw, res);
-  curScale = TARGET_H / scaleReferenceFor(modeEl.value, monthly, META.refs);   // per-Comparison_Mode reference: consistent within a mode, adaptive across modes
+  /* v4.02 Custom: size like the preset of the same length (1 month / up to 12 / longer) */
+  const scMode = modeEl.value!=='custom' ? modeEl.value : (curMiT===curMiF ? 'month' : curMiT-curMiF<12 ? 'trailing' : 'all');
+  curScale = TARGET_H / scaleReferenceFor(scMode, monthly, META.refs);   // per-Comparison_Mode reference: consistent within a mode, adaptive across modes
   let plabel=`${miLabel(curMiF)} â€” ${miLabel(curMiT)}`;
   if(monthly && res.months>0){
     res.links=res.links.map(([s,t,v])=>[s,t,v/res.months]); res.income/=res.months; res.sav/=res.months;
@@ -7742,7 +7758,7 @@ function buildSankey(){
   }
   const cfm=cfCm(); if(cfm!=null && cfm>=curMiF && cfm<=curMiT) plabel += ` Â· ${miLabel(cfm)} as plan (end of month)`;
   if(pvMi(curMiT)) plabel += ` Â· Plan from ${miLabel(Math.max(curMiF, META.planFromMi))}`;
-  document.getElementById('periodLabel').textContent=plabel;
+  { const pl=document.getElementById('periodLabel'); if(pl) pl.textContent=plabel; }   // v4.02: label under the range bar removed
   paintTotals(res); render(res);
   /* If the Detail_Panel is open, refresh it against the new window/mode so ANY
      Period_Selector change (Quick-set dropdown, year/month pickers, range-bar

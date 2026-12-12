@@ -213,6 +213,13 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   only; the month view tags it "Plan", shows its savings % points like any whole month, the tooltip
   says "(plan)", and drops the to-the-day bar next to it). Other pages keep
   the current month real.
+- **Cash Flow Custom period (v4.02, 12 Dec 2026):** the period menu has `Custom`. Dragging ONE
+  handle of the range bar (in any mode) switches to Custom and moves only that end (if both
+  handles sit on one month, the drag direction picks the end). In Custom the band keeps its
+  width and slides, a tap on the track moves it to end there, and Year / Month move its end.
+  Sankey sizing uses the reference of the same length (1 month = Month, up to 12 = T12M,
+  longer = All time). The period line under the bar (`#periodLabel`) is gone; the month
+  labels above the bar show the range.
 - **Query dates on phone (v4.00, 12 Dec 2026):** the Year and Month menus sit in their own
   pill group `#qYM`, next to the presets `#qPresets`. On phone (<=680px) each group fills one
   full row, so the presets and Year | Month never run past the screen edge.
