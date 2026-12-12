@@ -226,7 +226,7 @@
  .cfrange select{background:transparent; color:#e7ecf5; border:1px solid var(--grid); border-radius:6px; font:inherit; font-size:16px; padding:2px 4px; color-scheme:dark; touch-action:manipulation; cursor:pointer;}
  .cfrange select option{background:#141b2d; color:#e7ecf5;}
  .cfrange span + select{margin-left:2px;} .cfrange select + span{margin-left:8px;}
-  /* drill-down path under the title: Overview › macro category › label › detail.
+  /* drill-down path under the title: Overview â€º macro category â€º label â€º detail.
      One short select per level; the next level only appears once its parent is picked,
      and the detail level stays a dashed "+ Detail" until a detail is asked for. */
   .cfpath{flex:1 0 100%; display:flex; align-items:center; gap:4px 6px; flex-wrap:wrap; min-width:0;}
@@ -511,7 +511,7 @@
   .splg i{display:inline-block; width:10px; height:2px; border-radius:1px; vertical-align:2px; margin-right:3px;
           background:#7fd0a3; font-style:normal;}
   .splg .pin i{background:#f2c46d;}
-  /* ⚙ chart dates button + panel */
+  /* âš™ chart dates button + panel */
   .nwrbtn{background:none; border:0; color:var(--muted); line-height:0; padding:0 0 0 6px;
           cursor:pointer; opacity:.6; vertical-align:-1px; touch-action:manipulation;}
   .nwrbtn svg{display:block;}
@@ -887,7 +887,7 @@
     .q .sub{display:block;}
     .q .hint{display:none;}
   }
-  /* mobile: adapt every section — controls, cards, table, touch targets — and keep the
+  /* mobile: adapt every section â€” controls, cards, table, touch targets â€” and keep the
      Sankey legible by rendering it wider inside its own horizontal scroll frame */
   @media (max-width:680px){
     /* never let the whole page scroll sideways; only the diagram/table frames do */
@@ -992,7 +992,7 @@
     .hdtools,.cfbtools{flex-wrap:wrap; margin-left:auto; justify-content:flex-end;}
   }
   .swipehint{display:none; margin:4px 14px 0; color:var(--muted); font-size:11px;}
-  /* skeleton Loading_State — present at first paint (no JS), CSS-only shimmer,
+  /* skeleton Loading_State â€” present at first paint (no JS), CSS-only shimmer,
      mirrors the real layout so there is never a blank/unstyled gap before render */
   #skeleton{margin:12px 26px 40px; max-width:940px;}
   .sk{position:relative; overflow:hidden; background:var(--panel);
@@ -1107,7 +1107,7 @@
   .plantools.pless > .dlsum{display:none;}
   .plantools .pobtn{font-size:12px; line-height:1; padding:3px 6px; min-width:0; background:#1d2638; border-color:#3a4d78;}
   .plan tr.g td.n, .plan tr.l td.n{cursor:pointer;}
-  /* laptop (13 Nov 2026): the same Options panel, opened from the small ⚙, at the top right */
+  /* laptop (13 Nov 2026): the same Options panel, opened from the small âš™, at the top right */
   .plantools.dtl .pobtn{margin-left:6px;}
   /* v3.71 Month pace sheet */
   .plantools .pcbtn{display:inline-flex; align-items:center; justify-content:center; color:#e7ecf5; margin-right:4px;}
@@ -1399,7 +1399,7 @@
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden>
   <div class="box">
     <h1 id="gateTitle">Personal Finance</h1>
-    <p id="gateMsg">Checking sign-in…</p>
+    <p id="gateMsg">Checking sign-inâ€¦</p>
     <button type="button" id="gateBtn" hidden>
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
       Sign in with Google
@@ -1446,7 +1446,7 @@
   <a href="#fire" data-page="fire">FIRE</a>
 </nav>
 
-<div class="status" id="status" style="display:none">Loading your data…</div>
+<div class="status" id="status" style="display:none">Loading your dataâ€¦</div>
 <div class="badge" id="dataBadge" style="display:none"></div>
 
 <!-- skeleton Loading_State: visible at first paint, hidden the moment real content
@@ -1521,7 +1521,7 @@
 
 <div class="period" id="periodLabel"></div>
 <div class="totals" id="totals"></div>
-<div class="swipehint" id="swipehint">Swipe the diagram sideways to see it all →</div>
+<div class="swipehint" id="swipehint">Swipe the diagram sideways to see it all â†’</div>
 <div class="wrap framed"><svg id="sankey" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet"></svg><div class="sklist" id="skList" hidden></div></div>
 </section>
 
@@ -1541,8 +1541,8 @@
     <span class="pills"><button type="button" class="pill" id="cfOffBtn" aria-expanded="false" aria-controls="cfOffBox" title="Leave labels, categories or details out of this chart">Exclude<span id="cfOffCnt"></span></button></span>
     <span class="pills"><label class="pill" title="Rolling 12 months, one point per month"><input type="checkbox" id="cfRoll">R12M</label><label class="pill" title="Dotted line at the FIRE minimum save (total savings % to keep)"><input type="checkbox" id="cfFire">FIRE</label></span>
   </div>
-  <!-- what to plot, drilled one level at a time: Overview (stacks + savings %) ›
-       macro category › label › detail (only when asked for) -->
+  <!-- what to plot, drilled one level at a time: Overview (stacks + savings %) â€º
+       macro category â€º label â€º detail (only when asked for) -->
   <nav class="cfpath" id="cfpath" aria-label="What to plot">
     <select id="cfSel1" aria-label="Category" title="Overview, or one macro category"></select>
     <span class="cfsep" id="cfSep2" aria-hidden="true" hidden>&rsaquo;</span>
@@ -1649,7 +1649,7 @@
     <div class="qrow">
       <span class="qlab">Search</span>
       <div class="qtokwrap">
-        <div class="qtok" id="qtok"><span class="qchips" id="qWordChips"></span><input id="qWordIn" type="text" placeholder="Search…"
+        <div class="qtok" id="qtok"><span class="qchips" id="qWordChips"></span><input id="qWordIn" type="text" placeholder="Searchâ€¦"
           autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search words" role="combobox"
           aria-autocomplete="list" aria-expanded="false" aria-controls="qSugg"></div>
         <div class="qsugg" id="qSugg" role="listbox" aria-label="Suggestions" hidden></div>
@@ -1669,7 +1669,7 @@
         <button type="button" class="pill" data-qsg="out" title="Money out (negative values)">Out</button>
         <button type="button" class="pill" data-qsg="in" title="Money in (positive values)">In</button>
       </span>
-      <span class="qamt"><input id="qMin" type="text" inputmode="decimal" placeholder="Min €" aria-label="Minimum amount" autocomplete="off"><span>&ndash;</span><input id="qMax" type="text" inputmode="decimal" placeholder="Max €" aria-label="Maximum amount" autocomplete="off"></span>
+      <span class="qamt"><input id="qMin" type="text" inputmode="decimal" placeholder="Min â‚¬" aria-label="Minimum amount" autocomplete="off"><span>&ndash;</span><input id="qMax" type="text" inputmode="decimal" placeholder="Max â‚¬" aria-label="Maximum amount" autocomplete="off"></span>
       <span class="pills" id="qAmtP">
         <button type="button" class="pill" data-qap="100">&ge;100</button>
         <button type="button" class="pill" data-qap="500">&ge;500</button>
@@ -1765,7 +1765,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v4.00';
+const APP_VER='v4.01';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -1904,11 +1904,11 @@ function aggregate(rows){
     const label=row[cL], detail=row[cD], typ=norm(row[cT]), c1=norm(row[cC1]);
     const mi=year*12+(month-1); years.add(year);
     if(mi<allMin) allMin=mi; if(mi>allMax) allMax=mi;
-    /* net worth holding — every row contributes to a balance (incl. appreciation/transfers/liabilities) */
+    /* net worth holding â€” every row contributes to a balance (incl. appreciation/transfers/liabilities) */
     const vary=norm(cVAR>=0?row[cVAR]:"")||"OTHER";
-    const acd=norm(cACD>=0?row[cACD]:"")||"—";
-    const acct=norm(cACC>=0?row[cACC]:"")||"—";
-    const cat=norm(cC3>=0?row[cC3]:"")||"—";
+    const acd=norm(cACD>=0?row[cACD]:"")||"â€”";
+    const acct=norm(cACC>=0?row[cACC]:"")||"â€”";
+    const cat=norm(cC3>=0?row[cC3]:"")||"â€”";
     const hk=vary+"|"+acd+"|"+acct+"|"+cat;
     let h=HOLD.get(hk); if(!h){ h={vary,acd,acct,cat,flows:{}}; HOLD.set(hk,h); }
     h.flows[mi]=(h.flows[mi]||0)+val;
@@ -1997,7 +1997,7 @@ function scaleReferenceFor(mode, monthly, refs){
 /* ---- Savings_Calculator: savings percentage (pure) ------------------------
    savingsPercentage(selectedIncome, selectedExpenses) -> number | null.
    Returns null when selectedIncome <= 0 (caller shows a non-numeric
-   placeholder like "—" instead of dividing). Otherwise returns
+   placeholder like "â€”" instead of dividing). Otherwise returns
    (selectedIncome - selectedExpenses) / selectedIncome * 100, rounded to one
    decimal place; negative results are allowed. Never returns NaN or Infinity.
    paintTotals consumes this in task 4.3. */
@@ -2010,7 +2010,7 @@ function savingsPercentage(selectedIncome, selectedExpenses){
 const W=900, PAD_T=20, PAD_B=20, NODEW=13, GAP=6, MINSLOT=27, TARGET_H=360;
 const GHOST_TH=3;   // fixed pixel thickness for the dimmed flows of deselected (stub) entries
 /* MINSLOT is the minimum vertical room per node: it also sets the minimum spacing
-   between two adjacent labels, so it has to clear the mobile label size (13px) —
+   between two adjacent labels, so it has to clear the mobile label size (13px) â€”
    this is what stopped names colliding with each other. LEFTM/RIGHTM are the label
    gutters the leaf names are clipped to fit. */
 const LEFTM=152, RIGHTM=200;
@@ -2130,7 +2130,7 @@ function computeLinks(miF,miT){
    produces (links / income / expGrp / sav / months, in the same link order) so
    render()/paintTotals() consume it unchanged, PLUS `hidden`: the set of the
    in-window Entry keys that are deselected, so render() can draw them
-   de-emphasized. The empty deselected set is the identity — the result equals
+   de-emphasized. The empty deselected set is the identity â€” the result equals
    the input totals and an equivalent links array. Pure: reads only its two
    args, no DOM and no module-scope globals. applySelection is wired into
    build() (before render/paintTotals) in task 2.5. */
@@ -2299,7 +2299,7 @@ function renderMini(leaf,color){
   const CAP=12;
   if(parts.length>CAP){ const head=parts.slice(0,CAP); head.push(['Other', parts.slice(CAP).reduce((a,[,v])=>a+v,0)]); parts=head; }
   const total=parts.reduce((a,[,v])=>a+v,0)||1;
-  miniTitle.textContent=`${leaf} · ${fmt(total)}`;
+  miniTitle.textContent=`${leaf} Â· ${fmt(total)}`;
   const MW=380, nodeW=9, leftX=14, rightX=150, pad=8, gap=3, minSlot=15;
   const sc=180/total, slots=parts.map(([,v])=>Math.max(v*sc,minSlot));
   const contentH=slots.reduce((a,s)=>a+s,0)+gap*Math.max(0,parts.length-1), H=contentH+pad*2;
@@ -2314,7 +2314,7 @@ function renderMini(leaf,color){
     const rr=document.createElementNS(NS,'rect'); rr.setAttribute('x',rightX); rr.setAttribute('y',ry);
     rr.setAttribute('width',nodeW); rr.setAttribute('height',Math.max(1,bar)); rr.setAttribute('rx',2); rr.setAttribute('fill',color); miniSvg.appendChild(rr);
     const tl=document.createElementNS(NS,'text'); tl.setAttribute('x',rightX+nodeW+24); tl.setAttribute('y',ry+bar/2);
-    tl.setAttribute('class','mtx'); tl.textContent=`${dn}  ${fmt(v)} · ${(v/total*100).toFixed(0)}%`; miniSvg.appendChild(tl);
+    tl.setAttribute('class','mtx'); tl.textContent=`${dn}  ${fmt(v)} Â· ${(v/total*100).toFixed(0)}%`; miniSvg.appendChild(tl);
     y+=slot+gap;
   });
   const lr=document.createElementNS(NS,'rect'); lr.setAttribute('x',leftX); lr.setAttribute('y',leftY);
@@ -2474,7 +2474,7 @@ function renderBreakdown(p, rows){
     rr.setAttribute('fill',color); g.appendChild(rr);
     const tl=document.createElementNS(NS,'text'); tl.setAttribute('x',rightX+nodeW+9); tl.setAttribute('y',ry+bar/2);
     tl.setAttribute('class','dtx');
-    tl.textContent=`${clipTxt(lab,236,5.6)}   ${fmt(v)} · ${(v/total*100).toFixed(0)}%`;
+    tl.textContent=`${clipTxt(lab,236,5.6)}   ${fmt(v)} Â· ${(v/total*100).toFixed(0)}%`;
     const ttl=document.createElementNS(NS,'title'); ttl.textContent=lab; tl.appendChild(ttl);
     g.appendChild(tl);
     const hit=document.createElementNS(NS,'rect'); hit.setAttribute('x',rightX);
@@ -2535,9 +2535,9 @@ function renderPanel(){
   if(dSub){
     if(isYear){
       const y0=Math.floor(span[0]/12), y1=Math.floor(span[1]/12);
-      dSub.textContent=`${fmt(tot)} · ${y0} — ${y1} · all time`+(perMonth?' · bars are per-month averages':'');
+      dSub.textContent=`${fmt(tot)} Â· ${y0} â€” ${y1} Â· all time`+(perMonth?' Â· bars are per-month averages':'');
     } else {
-      dSub.textContent=`${fmt(tot)} · ${miLabel(curMiF)} — ${miLabel(curMiT)}`+(curDiv>1?' · per-month average':'');
+      dSub.textContent=`${fmt(tot)} Â· ${miLabel(curMiF)} â€” ${miLabel(curMiT)}`+(curDiv>1?' Â· per-month average':'');
     }
   }
   /* breadcrumb back to the entry we drilled in from */
@@ -2564,8 +2564,8 @@ function renderPanel(){
     if(dHint) dHint.style.display='none';
     if(dMsg){ dMsg.style.display='';
       dMsg.textContent=isYear
-        ? `No activity for “${p.name}” in any year on record.`
-        : `No activity for “${p.name}” in ${miLabel(curMiF)} — ${miLabel(curMiT)}.`; }
+        ? `No activity for â€œ${p.name}â€ in any year on record.`
+        : `No activity for â€œ${p.name}â€ in ${miLabel(curMiF)} â€” ${miLabel(curMiT)}.`; }
     return;
   }
   if(dMsg) dMsg.style.display='none';
@@ -2623,7 +2623,7 @@ function render(res){
   const band=n=> n.layer===0 ? n.outLinks[0].tgt.name : n.layer===maxLayer ? n.inLinks[0].src.name : n.name;
   const nodeColor=n=> n.layer<=1 ? INCOME : n.name==='Total income' ? BUDGET : n.name==='Expenses' ? EXPC : n.name==='Savings' ? GROUPCOL.Savings : (GROUPCOL[band(n)]||BUDGET);
   const linkColor=l=> l.tgt.layer<=2 ? INCOME : l.tgt.name==='Expenses' ? EXPC : l.tgt.name==='Savings' ? GROUPCOL.Savings : l.src.name==='Expenses' ? (GROUPCOL[l.tgt.name]||EXPC) : (GROUPCOL[l.src.name]||BUDGET);
-  const scale=curScale;   // fixed px-per-€ so the diagram grows/shrinks with the period's absolute size
+  const scale=curScale;   // fixed px-per-â‚¬ so the diagram grows/shrinks with the period's absolute size
   const byLayer=[]; for(let i=0;i<=maxLayer;i++) byLayer[i]=NL.filter(n=>n.layer===i);
   /* leaves sort by the Stable_Order rank (not the in-window value), so a category keeps
      its slot while the range bar is dragged and its bar visibly grows/shrinks in place */
@@ -2669,7 +2669,7 @@ function render(res){
       const p=document.createElementNS(NS,'path');
       p.setAttribute('d',`M${a},${sy} C${a},${ym} ${b},${ym} ${b},${ty} L${b+th},${ty} C${b+th},${ym} ${a+th},${ym} ${a+th},${sy} Z`);
       p.setAttribute('fill',linkColor(l)); p.setAttribute('class','link');
-      p.addEventListener('mousemove',e=>showTip(e,`${l.s} → ${l.t}: ${fmt(l.v)}`)); p.addEventListener('mouseleave',hideTip); svg.appendChild(p); }));
+      p.addEventListener('mousemove',e=>showTip(e,`${l.s} â†’ ${l.t}: ${fmt(l.v)}`)); p.addEventListener('mouseleave',hideTip); svg.appendChild(p); }));
     const T=(x,y,txt)=>{ const e=document.createElementNS(NS,'text'); e.setAttribute('x',x); e.setAttribute('y',y); e.setAttribute('text-anchor','middle');
       e.setAttribute('class','mid'); e.style.cursor='pointer'; e.textContent=txt; return e; };
     cols.forEach((col,ci)=> col.forEach(n=>{ const g=document.createElementNS(NS,'g'); g.setAttribute('class','node');
@@ -2715,7 +2715,7 @@ function render(res){
     return `M${sx},${sy-t} C${xm},${sy-t} ${xm},${ty-t} ${tx},${ty-t} L${tx},${ty+t} C${xm},${ty+t} ${xm},${sy+t} ${sx},${sy+t} Z`; };
   NL.forEach(n=> n.outLinks.forEach(l=>{ const p=document.createElementNS(NS,'path');
     p.setAttribute('d',ribbon(l)); p.setAttribute('fill',linkColor(l)); p.setAttribute('class', l.ghost?'link deselected':'link');
-    if(!l.ghost){ p.addEventListener('mousemove',e=>showTip(e,`${l.s} → ${l.t}: ${fmt(l.v)}`)); p.addEventListener('mouseleave',hideTip); } svg.appendChild(p); }));
+    if(!l.ghost){ p.addEventListener('mousemove',e=>showTip(e,`${l.s} â†’ ${l.t}: ${fmt(l.v)}`)); p.addEventListener('mouseleave',hideTip); } svg.appendChild(p); }));
   NL.forEach(n=>{ const g=document.createElementNS(NS,'g'); g.setAttribute('class','node');
     const key=entryKeyOf(n), isHidden=key&&hidden.has(key);
     if(isHidden) g.classList.add('deselected');
@@ -2727,7 +2727,7 @@ function render(res){
        metrics directly: exclusion lives on the panel's button. */
     r.style.cursor='pointer';
     r.addEventListener('click',e=>{ e.stopPropagation(); openPanel(n.name, key); });
-    /* hover detail (mini-Sankey for expense leaves, else tooltip) — selected nodes only */
+    /* hover detail (mini-Sankey for expense leaves, else tooltip) â€” selected nodes only */
     if(!isHidden){
       r.addEventListener('mousemove',e=>{ if(isExpLeaf){ showMini(e,n.name,nodeColor(n)); }
         else showTip(e,`<b>${n.name}</b> ${fmt(n.value)} <span style="color:#9aa6bd">(${(n.value/income*100).toFixed(0)}% of income)</span>`); });
@@ -3021,7 +3021,7 @@ function buildNetWorth(){
   fcRefresh(gTot);
   const fEnd=planEnd(), fmap={}; FORECAST.forEach(p=>{ fmap[p.mi]=p.nwEnd; });
   const fut=[]; if(FORECAST.length) for(let mi=cur+1; mi<=fEnd; mi++) fut.push(fmap[mi]!=null ? fmap[mi] : gTot);
-  /* 11 Nov 2026: ⚙ range (From / To month) for the sparkline, saved on the device.
+  /* 11 Nov 2026: âš™ range (From / To month) for the sparkline, saved on the device.
      Index i of the full line = month s0+i; the window keeps months wA..wB. */
   const fullAll=series.concat(fut), lastMi=s0+fullAll.length-1;
   const NWR=nwRangeGet();
@@ -3133,7 +3133,7 @@ function buildNetWorth(){
       `<div class="sparklab"><span>${mLab(wA)}</span><span class="scrubval" id="scrubval"></span>`+
       `<span>${futW ? (P ? mLab(cur)+' \u2192 ' : '')+'<i>'+mLab(wB)+' forecast</i>' : mLab(wB)}`+
       `${pctPts.length>1 ? pBtn : ''}${rBtn}</span></div>`;
-    // ⚙ panel: From / To as month + year dropdowns, Reset = whole history to the forecast end
+    // âš™ panel: From / To as month + year dropdowns, Reset = whole history to the forecast end
     const y0=Math.floor(s0/12), y1=Math.floor(lastMi/12);
     const msel=(id,mi)=>`<select id="${id}m">${MONTHS.map((m,k)=>`<option value="${k}"${k===mi%12?' selected':''}>${m}</option>`).join('')}</select>`;
     const ysel=(id,mi)=>{ let o=''; for(let y=y0;y<=y1;y++) o+=`<option value="${y}"${y===Math.floor(mi/12)?' selected':''}>${y}</option>`; return `<select id="${id}y">${o}</select>`; };
@@ -3186,7 +3186,7 @@ function buildNetWorth(){
       pb.innerHTML=eyeSvg(on); pb.title=(on?'Show':'Hide')+' the number'; pb.setAttribute('aria-pressed', on); }); }
 
   // scrubber: pointer x -> nearest month; shows a guide line, a dot on the curve
-  // and "Mon YYYY · value" in the label row. Mouse: follows hover, clears on leave.
+  // and "Mon YYYY Â· value" in the label row. Mouse: follows hover, clears on leave.
   // Touch / pen: tap or drag horizontally (vertical swipes still scroll the page).
   const box=document.getElementById('sparkbox');
   if(box){
@@ -3215,7 +3215,7 @@ function buildNetWorth(){
     box.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse' || e.buttons) show(e.clientX); });
     box.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') hide(); });
   }
-  // ⚙ chart dates: open / close the panel; any change saves and redraws
+  // âš™ chart dates: open / close the panel; any change saves and redraws
   const nwpBtn=document.getElementById('nwpBtn');
   if(nwpBtn) nwpBtn.onclick=()=>{ nwPctSet(!NWP); buildNetWorth(); };
   const nwrBtn=document.getElementById('nwrBtn'), nwrP=document.getElementById('nwrPanel');
@@ -3291,7 +3291,7 @@ function buildNetWorth(){
          vcell(sumV(cl))+`</tr>`;
       if(open) cl.forEach(r=>{
         // sub-line always shown, even when it repeats the account (e.g. Cash / Cash)
-        // live rows: "LIVE · Vwce · 1.091 × 170,61" (shares from LIST, price from GOOGLEFINANCE)
+        // live rows: "LIVE Â· Vwce Â· 1.091 Ã— 170,61" (shares from LIST, price from GOOGLEFINANCE)
         const liveTxt = r.live ? '<b class="live">LIVE</b> \u00B7 ' : '';
         // v3.46: all-time gain = live value - money put in, with % of the money put in
         // v3.48: also on Pension Fund rows (value - money put in, APPRECIATION rows = the gain)
@@ -3469,7 +3469,7 @@ function cfApplyOff(data, detail){
     adj.delete(k); return [r[0],r[1],r[2],r[3],r[4]+a]; });   // spend is stored negative
   return {data:dat, detail:det};
 }
-/* the Exclude list: income and expense groups, their labels, and a label's details (â–¸) */
+/* the Exclude list: income and expense groups, their labels, and a label's details (Ã¢â€“Â¸) */
 function renderCfOff(){
   const box=document.getElementById('cfOffBox'), btn=document.getElementById('cfOffBtn'), cnt=document.getElementById('cfOffCnt');
   if(cnt) cnt.textContent=cfOff.size ? ' '+cfOff.size : '';
@@ -3667,7 +3667,7 @@ function cfPick(key){
 }
 /* search (v3.85): every picker entry (totals, categories, labels, details) whose name
    holds the typed text, accents and case ignored; names that START with it come first,
-   then the higher levels. Each row shows its path (Needs › HOUSING) so two details with
+   then the higher levels. Each row shows its path (Needs â€º HOUSING) so two details with
    the same name are told apart. Picking one = cfPick, same as the selects. */
 const cfNorm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let cfFindHits=[], cfFindAt=0;
@@ -3937,7 +3937,7 @@ let cfRoll=false;
 let cfFire=false; try{ cfFire=localStorage.getItem('fs2-cf-fire-v1')==='1'; }catch(e){}
 /* month drill-down: null = one bar per year; a year = that year's months (click a
    year bar; touch: tap shows the tooltip, a second tap on the same year drills).
-   The "‹ YYYY" pill in the header (or Esc) goes back. Turning R12M on clears it. */
+   The "â€¹ YYYY" pill in the header (or Esc) goes back. Turning R12M on clears it. */
 /* month view (8 Nov 2026): always 12 months, from cfDrillS; < > move it one month at a time */
 let cfDrill=null, cfDrillS=null, cfPT='mouse', cfTipKey=null;
 /* window width (9 Nov 2026): 12 by default, up to 144 months (picked in #cfWin, kept on this device) */
@@ -4037,7 +4037,7 @@ function renderCashBars(){
      current period, same days one period back.
        Year view:  last year 1 Jan .. today's date  ("2025 / YTD" next to "2026 / YTD")
        Month view of the current year, current month on screen: last month 1 .. today's
-                   day (capped at its length)  ("Sep / 1–17" next to "Oct / MTD")
+                   day (capped at its length)  ("Sep / 1â€“17" next to "Oct / MTD")
      The sheet totals are monthly, so the window is summed from the transactions
      (cfDayData() on TX) and only drawn once TX was confirmed after the window's end
      (txSnapAt). The row joins `rows` flagged ly (row.year = 2025, or Sep's mi) and
@@ -4228,7 +4228,7 @@ function renderCashBars(){
         .map(([key,lab,c])=>`<i class="sw" style="background:${c}"></i>${lab} ${fmt(src[key]/k)}`), out=[];
       for(let j=0;j<it.length;j+=2) out.push(it.slice(j,j+2).join(' \u00b7 '));
       return out.map(s=>`<br><span style="color:#9aa6bd">&nbsp;&nbsp;${s}</span>`).join(''); };
-    /* comparison bar: "2025 YTD (1 Jan–17 Oct, last year)" / "Sep 2026 1–17 (last month, same days)" */
+    /* comparison bar: "2025 YTD (1 Janâ€“17 Oct, last year)" / "Sep 2026 1â€“17 (last month, same days)" */
     const head=(drill
       ? (r.ly ? `<b>${miLabel(r.year)} ${dkDay(r.lo)}\u2013${dkDay(r.hi)}</b> <span style="color:#9aa6bd">(last month, same days)</span>`
           : `<b>${miLabel(r.year)}</b>${r.year===nowMi?' <span style="color:#9aa6bd">'+(pvOn()?'(plan)':'(in progress)')+'</span>':''}`)
@@ -4287,8 +4287,8 @@ function renderCashBars(){
    savings cards, then the income groups and the expense groups (Needs, Wants,
    Liberality, Taxes) with every label, biggest first: value, a bar (one scale for every
    row) and the share of income. A label with more than one DETAIL opens them on tap; a
-   group header collapses its labels. ‹ › (or the arrow keys) step through the months
-   (the chart behind follows the year), "Cash Flow ›" opens the Sankey on that month.
+   group header collapses its labels. â€¹ â€º (or the arrow keys) step through the months
+   (the chart behind follows the year), "Cash Flow â€º" opens the Sankey on that month.
    Exclusions count like everywhere (out of the totals, rows greyed); K applies; Avg/m
    does nothing (a month is one month). The entry picked in the chart select is
    highlighted. Closes with Close, Esc, a tap outside or a page switch. Data comes from
@@ -4847,7 +4847,7 @@ function renderYlp(){
       svgEl.appendChild(el('path',Object.assign({d:line,fill:'none',stroke:col,'stroke-width':o.w,'stroke-opacity':o.line,'stroke-linejoin':'round',class:o.cls+' line'}, o.dash?{'stroke-dasharray':o.dash}:{})));
     };
     /* background, shapes only (values in the tooltip):
-       net worth = area on a € scale whose zero sits on the years zero line, sized so the
+       net worth = area on a â‚¬ scale whose zero sits on the years zero line, sized so the
          series fits; it crosses zero in the same month as the years line (same sign)
        T12M expenses = area on its own scale, peak at YLP_EXP_H of the positive height */
     const all=pts.map((p,i)=>i), nws=pts.map(p=>p.nw), exs=pts.map(p=>p.exp);
@@ -5772,7 +5772,7 @@ function qXlsx(sheetName, head, rows, widths){
     `<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`+
     `<sheetData>${sd}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`;
   const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`+
-    `<numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/><numFmt numFmtId="165" formatCode="#,##0.00 &quot;€&quot;;[Red]-#,##0.00 &quot;€&quot;"/></numFmts>`+
+    `<numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/><numFmt numFmtId="165" formatCode="#,##0.00 &quot;â‚¬&quot;;[Red]-#,##0.00 &quot;â‚¬&quot;"/></numFmts>`+
     `<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>`+
     `<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDE4F0"/></patternFill></fill></fills>`+
     `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>`+
@@ -6224,7 +6224,7 @@ function txPickWire(dlg, lists){
     box.style.left=r.left+'px'; box.style.width=r.width+'px';
     box.style.maxHeight=Math.max(120, Math.min(260, up ? above : below))+'px';
     if(up){ box.style.top=''; box.style.bottom=(innerHeight-r.top+4)+'px'; } else { box.style.bottom=''; box.style.top=(r.bottom+4)+'px'; }
-    box.hidden=false; box.scrollTop=0;
+    box.hidden=false; const on=box.querySelector('.on'); box.scrollTop=on ? Math.max(0, on.offsetTop-box.clientHeight/2+on.offsetHeight/2) : 0;
   };
   dlg.querySelectorAll('input[list]').forEach(inp=>{
     inp.dataset.list=inp.getAttribute('list'); inp.removeAttribute('list');
@@ -6517,9 +6517,9 @@ function amznPrice(){
   return AMZN_PX;
 }
 const planEsc=s=> String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-/* "1.200" / "1200" / "1,2K" / "€ 950" -> whole euros (always spend, so the sign is dropped); NaN if not a number */
+/* "1.200" / "1200" / "1,2K" / "â‚¬ 950" -> whole euros (always spend, so the sign is dropped); NaN if not a number */
 function planNum(s){
-  s=String(s==null?'':s).trim().replace(/[€\s]/g,'').replace(/\u2212/g,'-'); if(s==='') return 0;
+  s=String(s==null?'':s).trim().replace(/[â‚¬\s]/g,'').replace(/\u2212/g,'-'); if(s==='') return 0;
   let k=1; if(/k$/i.test(s)){ k=1000; s=s.slice(0,-1); }
   s=/,\d{1,2}$/.test(s) ? s.replace(/\./g,'').replace(',','.') : s.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');
   const v=parseFloat(s)*k; return isFinite(v) ? Math.round(Math.abs(v)) : NaN;
@@ -6601,7 +6601,7 @@ const planBK=r=> (r.k==='I'?'I':'E')+'|'+r.g+'|'+r.l+'|'+r.d;
 /* 10 Nov 2026: also PLAN.baseY = {y, at, m} made on the first open of a year (the same copy as
    that month's PLAN.base, so it is the plan of 1 Jan). The plan can only change inside the app,
    so the first open of a month / year is the plan as it stood on the 1st. In 2026 (feature start)
-   baseY is the November copy. Δ mode planDlM: 'm' = since month start, 'y' = since year start, '' = off. */
+   baseY is the November copy. Î” mode planDlM: 'm' = since month start, 'y' = since year start, '' = off. */
 let planDlM='m'; try{ const s=localStorage.getItem('fs2-plan-dmode-v1');
   if(s!=null) planDlM=s; else if(localStorage.getItem('fs2-plan-delta-v1')==='0') planDlM=''; }catch(e){}
 const planDlSet=v=>{ planDlM=v; try{ localStorage.setItem('fs2-plan-dmode-v1', v); }catch(e){} };
@@ -6628,7 +6628,7 @@ function planBaseOf(rows, cm){ const m={};
   rows.forEach(r=>{ const k=planBK(r), o=m[k]||(m[k]={});
     for(const mi in r.m){ const v=+r.m[mi]||0; if(+mi>=cm && v) o[mi]=(o[mi]||0)+v; } });
   return m; }
-/* "Δ start from archive": an Archive file (finance-v2-archive_*.html) made earlier this month
+/* "Î” start from archive": an Archive file (finance-v2-archive_*.html) made earlier this month
    holds the plan as it was then (FS2_SNAP.plan); it becomes this month's baseline */
 function planBaseFromArchive(text){
   const s=text.indexOf('window.FS2_SNAP='); if(s<0) throw new Error('This file is not a finance archive.');
@@ -6890,7 +6890,7 @@ function ytBoxHtml(fc, px){
   const cOk=yOk(cur), cCls=cOk==null ? '' : cOk ? 'ok' : 'over';
   /* compact (1 Nov 2026): OK / NOT OK + year, the two rates against their targets, the later years as chips */
   const st=(r,t)=> `<b class="${r!=null && r>=t ? 'ok' : 'over'}">${pc(r)}</b> / ${pc(t)}`;
-  /* buffer in € (2 Nov 2026): spare (+) or to cut (-) by Dec against each target */
+  /* buffer in â‚¬ (2 Nov 2026): spare (+) or to cut (-) by Dec against each target */
   const buf=v=> v==null ? '' : ` <b class="${v>=0?'ok':'over'}" title="${v>=0?'Buffer by Dec':'Spend less by Dec'}">(${v>=0?'+':'\u2212'}${fmt(Math.abs(v))})</b>`;
   const bS=T0.s ? room : null, bT=T0.t ? cur.inc*(1-T0.t)-cur.exp : null;
   const status=`<div class="ytstat ${cCls}" role="status" title="${planEsc(msg)}"><span class="big">${cOk==null ? '\u2013' : cOk ? 'OK' : 'NOT OK'}</span>`+
@@ -7007,7 +7007,7 @@ function renderPlanCore(force){
   if(planFoldOnOpen) planOpenY.add(y0);   // the page opens with this year's months shown (1 Nov 2026)
   const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const cols=[];
-  /* phone (1 Nov 2026): ONE month at a time (‹ › to move) + its year total, so names and
+  /* phone (1 Nov 2026): ONE month at a time (â€¹ â€º to move) + its year total, so names and
      amounts fit and every box is big enough to tap */
   const mob=planMob();
   if(mob){ planMobMi=planMobMi==null ? ms[0] : Math.max(ms[0], Math.min(ms[ms.length-1], planMobMi));
@@ -7258,7 +7258,7 @@ function renderPlanCore(force){
   const dpp=d=>{ if(d==null) return '\u2013'; if(Math.abs(d)<0.05) return '<span>0,0</span>';
     return `<span class="${d>0?'gd':'bd'}">${d>0?'\u25b2':'\u25bc'}\u202f${Math.abs(d).toFixed(1).replace('.',',')}</span>`; };
   /* v3.13: two small lines (safe on top, total below), each with its own change, so the
-     cell is as narrow as the € cells and the table does not need to scroll */
+     cell is as narrow as the â‚¬ cells and the table does not need to scroll */
   const pcTd=(t,s,cls='',c=null)=>{ const f=v=> v==null ? '\u2013' : v<-99 ? '<span class="neg">&lt;\u221299%</span>' : `<span class="${v<0?'neg':''}">${v.toFixed(1).replace('.',',').replace('-','\u2212')}%</span>`;
     let dt=null, ds=null;
     if(c && dlOn){ const I=sumOf(inc,c), E=sumOf(exp,c), S=sumOf(sInc,c), dI=dSum(inc,c), dE=dSum(exp,c), dS=dSum(sInc,c);
@@ -7268,7 +7268,7 @@ function renderPlanCore(force){
   const sumA=L=> L.reduce((s,it)=>s+actOf(it),0);
   /* phone (15 Nov 2026): the Savings % row shows the PLAN only (no actuals), with its change vs the
      plan at the start: Month view vs the 1st of this month (PLAN.base), Year view vs 1 Jan (PLAN.baseY).
-     Always on, whatever the Δ month / Δ year option says. */
+     Always on, whatever the Î” month / Î” year option says. */
   const Bs=!mob ? null : planMobV==='y' ? (okY ? BY : null) : (okM ? BM : null);
   const rsuBs=Bs ? planBaseRsu(Bs, fc, ms[0], ms[ms.length-1]) : null, goneS=Bs ? Object.entries(Bs.m).filter(([k])=>!curK.has(k)) : [];
   const plSum=(L,c)=> L.reduce((a,it)=> a+ms.reduce((b,mi)=> inCol(mi,c) ? b+(+it.r.m[mi]||0) : b, 0), 0)/ydiv(c);
@@ -7331,7 +7331,7 @@ function renderPlanCore(force){
     (okY ? `<button type="button" data-pa="dm-y" aria-pressed="${planDlM==='y'}" title="Plan change since the year started (${planEsc(dayY)})">\u0394 year</button>` : '');
   const sc=wrap.querySelector('.planscroll'), sl=sc?sc.scrollLeft:0, st=sc?sc.scrollTop:0;
   const YT=ytBoxHtml(fc, px); fireNeedRefresh();
-  /* 13 Nov 2026: phone AND laptop keep every tool and setting behind the one small ⚙ (laptop: a panel at the top right) */
+  /* 13 Nov 2026: phone AND laptop keep every tool and setting behind the one small âš™ (laptop: a panel at the top right) */
   wrap.innerHTML=YT.status+`<div class="plantools${mob ? ' pless' : ' dtl'}"><span class="pmv" role="group" aria-label="View">`+
     `<button type="button" data-pa="mv-m" aria-pressed="${planMobV!=='y'}">Month</button><button type="button" data-pa="mv-y" aria-pressed="${planMobV==='y'}">Year</button></span>${pnav}<span class="planmsg" role="status">${msg}</span>${mob ? '' : dlChip}${pobtn}</div>`+
     `<div class="planscroll"><table class="plan${mob ? ' pfit' : ''}"><thead>${mob ? headM : head}</thead><tbody>${body}</tbody></table></div>`+
@@ -7734,14 +7734,14 @@ function buildSankey(){
   const res=applySelection(raw, deselected);
   res.ghosts=ghostLinks(raw, res);
   curScale = TARGET_H / scaleReferenceFor(modeEl.value, monthly, META.refs);   // per-Comparison_Mode reference: consistent within a mode, adaptive across modes
-  let plabel=`${miLabel(curMiF)} — ${miLabel(curMiT)}`;
+  let plabel=`${miLabel(curMiF)} â€” ${miLabel(curMiT)}`;
   if(monthly && res.months>0){
     res.links=res.links.map(([s,t,v])=>[s,t,v/res.months]); res.income/=res.months; res.sav/=res.months;
     for(const g in res.expGrp) res.expGrp[g]/=res.months;
-    plabel += ` · per-month average over ${res.months} month${res.months>1?'s':''}`;
+    plabel += ` Â· per-month average over ${res.months} month${res.months>1?'s':''}`;
   }
-  const cfm=cfCm(); if(cfm!=null && cfm>=curMiF && cfm<=curMiT) plabel += ` · ${miLabel(cfm)} as plan (end of month)`;
-  if(pvMi(curMiT)) plabel += ` · Plan from ${miLabel(Math.max(curMiF, META.planFromMi))}`;
+  const cfm=cfCm(); if(cfm!=null && cfm>=curMiF && cfm<=curMiT) plabel += ` Â· ${miLabel(cfm)} as plan (end of month)`;
+  if(pvMi(curMiT)) plabel += ` Â· Plan from ${miLabel(Math.max(curMiF, META.planFromMi))}`;
   document.getElementById('periodLabel').textContent=plabel;
   paintTotals(res); render(res);
   /* If the Detail_Panel is open, refresh it against the new window/mode so ANY
@@ -8003,7 +8003,7 @@ function fsReport(parsed, written){
 }
 async function fsImport(opt){
   const D=FS2.data; if(!D || fsImportBusy) return null;
-  fsImportBusy=true; fsPanelRender('Importing from the sheet…');
+  fsImportBusy=true; fsPanelRender('Importing from the sheetâ€¦');
   try{
     const S=FS_SETTINGS=await D.getSettings();
     if(S.cutover===true) throw new Error('import is switched off (cutover done)');
@@ -8040,7 +8040,7 @@ function fsPanelRender(busy){
   const p=document.getElementById('fsPanel'); if(!p || p.hidden) return;
   const S=FS_SETTINGS||{}, rep=S.lastImport, rows=FS_CSV ? Math.max(0,(FS_CSV.match(/\n/g)||[]).length-1) : 0;
   const when=t=>t ? new Date(t).toLocaleString() : 'never';
-  let h=`<div><b>Source:</b> Firebase · ${FS_MONTHS.size} months · ${rows.toLocaleString()} rows · ${FS_READS} reads this visit</div>`;
+  let h=`<div><b>Source:</b> Firebase Â· ${FS_MONTHS.size} months Â· ${rows.toLocaleString()} rows Â· ${FS_READS} reads this visit</div>`;
   if(S.cutover===true){
     h+=`<div>Cutover done: the sheet is no longer imported.</div>`;
     const u=cgUndoGet();
@@ -8053,7 +8053,7 @@ function fsPanelRender(busy){
   else{
     h+=`<div><b>Last import from the sheet:</b> ${when(S.lastImportAt)} (auto every 12 h)</div>`;
     if(rep) h+=`<div class="sub">${rep.rows.toLocaleString()} rows, ${rep.months} months, ${rep.written} written, biggest ${rep.biggestMonth} (${Math.round(rep.biggestBytes/1024)} KB)</div>`;
-    h+=`<div style="margin-top:6px"><button type="button" id="fsImportBtn"${fsImportBusy?' disabled':''}>${busy||fsImportBusy?'Importing…':'Import from sheet now'}</button>
+    h+=`<div style="margin-top:6px"><button type="button" id="fsImportBtn"${fsImportBusy?' disabled':''}>${busy||fsImportBusy?'Importingâ€¦':'Import from sheet now'}</button>
       <button type="button" id="fsCutBtn"${fsImportBusy?' disabled':''}>Switch to Firebase for good</button></div>`;
   }
   if(FS_LAST && !FS_LAST.ok) h+=`<div style="color:#ff9a9a">Import failed: ${planEsc(FS_LAST.err)}</div>`;
@@ -8346,7 +8346,7 @@ function nwXirrOf(inflows, V, nowD){
   if(yrs<=0.02) return null;
   const x=nwXirr(cf); return x==null ? null : {x, yrs};
 }
-/* v3.87: the XIRR tag shown after the all-time gain: ' · +14,0%/y' (dim when held under 1 year) */
+/* v3.87: the XIRR tag shown after the all-time gain: ' Â· +14,0%/y' (dim when held under 1 year) */
 function nwXirrTag(r){
   if(!r) return '';
   const p=(r.x<0?'\u2212':'+')+Math.abs(r.x*100).toFixed(1).replace('.',',')+'%/y';
@@ -8411,16 +8411,16 @@ function nwYieldBox(rows, holds, nowD, esc, rowGain){
 /* the "Shares held" box under the Net Worth table (edit, add, remove, save) */
 function holdingsBox(esc, px){   // esc / px: buildNetWorth's own formatters
   const list=holdingsLoad();
-  const pxTxt=h=>{ const L=LIVE && LIVE.hold[norm(h.a)+'|'+norm(h.e)]; return L ? px(L.price) : '—'; };
+  const pxTxt=h=>{ const L=LIVE && LIVE.hold[norm(h.a)+'|'+norm(h.e)]; return L ? px(L.price) : 'â€”'; };
   const row=(h,i)=>`<tr data-i="${i}">
     <td><input class="hin" data-f="a" value="${esc(h.a||'')}" aria-label="Account"></td>
     <td><input class="hin" data-f="e" value="${esc(h.e||'')}" aria-label="Asset"></td>
     <td><input class="hin" data-f="isin" value="${esc(h.isin||'')}" aria-label="ISIN" size="13"></td>
     <td><input class="hin num" data-f="sh" type="number" step="any" min="0" inputmode="decimal" value="${esc(h.sh)}" aria-label="Shares"></td>
     <td class="hpx">${pxTxt(h)}</td>
-    <td><button type="button" class="hdel" aria-label="Remove">✕</button></td></tr>`;
-  return `<details class="holdbox" id="holdbox"${holdOpen?' open':''}><summary>Shares held (${list.length}) · prices from onvista.de</summary>
-    <table class="holdtbl"><thead><tr><th>Account</th><th>Asset</th><th>ISIN</th><th>Shares</th><th>Price €</th><th></th></tr></thead>
+    <td><button type="button" class="hdel" aria-label="Remove">âœ•</button></td></tr>`;
+  return `<details class="holdbox" id="holdbox"${holdOpen?' open':''}><summary>Shares held (${list.length}) Â· prices from onvista.de</summary>
+    <table class="holdtbl"><thead><tr><th>Account</th><th>Asset</th><th>ISIN</th><th>Shares</th><th>Price â‚¬</th><th></th></tr></thead>
     <tbody>${list.map(row).join('')}</tbody></table>
     <div class="holdbtns"><button type="button" id="holdAdd">Add a holding</button>
     <button type="button" id="holdSave">Save</button> <span id="holdMsg" class="sub"></span></div>
@@ -8432,7 +8432,7 @@ function nwFitLive(){
   const ls=[...document.querySelectorAll('#nwwrap .acd.lv')]; let fMin=11;
   ls.forEach(s=>{
     let f=11; s.style.fontSize=f+'px';
-    while(f>8 && s.scrollWidth>s.clientWidth){ f-=0.5; s.style.fontSize=f+'px'; }   // v3.89: no 1px slack (it left a '…')
+    while(f>8 && s.scrollWidth>s.clientWidth){ f-=0.5; s.style.fontSize=f+'px'; }   // v3.89: no 1px slack (it left a 'â€¦')
     if(s.offsetParent) fMin=Math.min(fMin,f);
   });
   // v3.90: every grey line gets the size of the smallest one, so short lines are not bigger
@@ -8460,7 +8460,7 @@ function holdingsWire(root){
     const bad=list.find(h=>!/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(h.isin) || !(h.sh>=0));
     const msg=box.querySelector('#holdMsg');
     if(bad){ msg.textContent='Check '+(bad.a||'?')+' / '+(bad.e||'?')+': ISIN is 12 characters, shares a number.'; return; }
-    msg.textContent='Saving…';
+    msg.textContent='Savingâ€¦';
     try{ await holdingsSave(list); msg.textContent='Saved.'; liveAt=0; loadLive(); }
     catch(e){ msg.textContent='Not saved: '+((e && (e.code||e.message))||e); }
   };
@@ -8500,7 +8500,7 @@ function initControlsOnce(){
   monthlyEl.addEventListener('change',()=>{ build(); renderCashBars(); });
   document.getElementById('tK').addEventListener('change',e=>{ showK=e.target.checked; build(); buildNetWorth(); renderCashBars(); });
 { const tp=document.getElementById('tPlan'); if(tp){ tp.checked=PV_ON; tp.addEventListener('change',e=>pvSet(e.target.checked)); } }
-  /* chart picker, drilled one level at a time: Overview › category › label › detail */
+  /* chart picker, drilled one level at a time: Overview â€º category â€º label â€º detail */
   document.getElementById('cfpath').addEventListener('change',e=>{
     if(e.target && e.target.tagName==='SELECT') cfPick(e.target.value); });
   /* search box (v3.85): type -> list, arrows + Enter or tap a row, Esc clears */
@@ -8884,7 +8884,7 @@ function fireSaveNeed(inp, R, nScen, age, maxShare){
   for(let j=0;j<18 && rate(lo)-rate(hi)>2e-4;j++){ const m=(lo+hi)/2; if(ok(m)) lo=m; else hi=m; }   // stop at 0.02 % (shown in 0.1 % steps)
   out.need=rate(lo); return out;
 }
-/* pure: EUR short form: € 1,2B / € 2,1M / € 450K / € 9.500 */
+/* pure: EUR short form: â‚¬ 1,2B / â‚¬ 2,1M / â‚¬ 450K / â‚¬ 9.500 */
 function fireMoney(v){
   const a=Math.abs(v), s=v<0 ? '\u2212' : '';
   if(!isFinite(a)) return '\u2013';
@@ -9066,7 +9066,7 @@ const FIRE_FIELDS=[
   ['Tax and target', [['tax','Tax on gains when selling','pc','Only on the gain share of what you sell. Max 60 %.'],
     ['target','Success target','pc','Share of scenarios that must last to the age above.'],
     ['safeAge','Savings check age','int','The savings % at the top keeps broke scenarios before this age to 100 % minus the target.']]]];
-function fireNumIn(s){ s=String(s==null?'':s).trim().replace(/[€\s%]/g,'').replace(/\u2212/g,'-'); if(s==='') return null;
+function fireNumIn(s){ s=String(s==null?'':s).trim().replace(/[â‚¬\s%]/g,'').replace(/\u2212/g,'-'); if(s==='') return null;
   s=/,/.test(s) ? s.replace(/\./g,'').replace(',','.') : (/^-?\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g,'') : s);
   const v=parseFloat(s); return isFinite(v) ? v : NaN; }
 const fireShow=(t,v)=> v==null ? '' : t==='pc' || t==='pcOpt' ? String(Math.round(v*10000)/100).replace('.',',')
@@ -9794,7 +9794,7 @@ function applySnapshot(e){
   afterData();
 }
 function afterData(){
-  if(!DATA.length) throw new Error("No usable rows (check the sheet is shared 'anyone with the link → Viewer' and named DB).");
+  if(!DATA.length) throw new Error("No usable rows (check the sheet is shared 'anyone with the link â†’ Viewer' and named DB).");
   PV_REAL={data:DATA, detail:DETAIL, meta:META}; PV_FP=''; pvApply();   // fresh real data; the plan view goes on top
   syncYearOptions();
   initControlsOnce();
@@ -9807,7 +9807,7 @@ function showBadge(retrievedAt,refreshing){
   return;   // v3.33 (21 Nov 2026): yellow "Showing last loaded data" line dropped (Stefano)
   if(!badgeEl) return;
   const d=new Date(retrievedAt); const t=(retrievedAt && !isNaN(d.getTime()))?` (from ${d.toLocaleString()})`:'';
-  badgeEl.textContent=`Showing last loaded data${t}`+(refreshing?' — refreshing…':'');
+  badgeEl.textContent=`Showing last loaded data${t}`+(refreshing?' â€” refreshingâ€¦':'');
   badgeEl.style.display='';
 }
 function clearBadge(){ if(badgeEl) badgeEl.style.display='none'; }
@@ -9911,7 +9911,7 @@ async function bootCheck(shown){
   try{ ans=await fsFetch(); }
   catch(e){
     if(!(e && e.code==='empty')) throw e;
-    statusEl.style.display=''; statusEl.className='status'; statusEl.textContent='First open: copying your sheet into Firebase…';
+    statusEl.style.display=''; statusEl.className='status'; statusEl.textContent='First open: copying your sheet into Firebaseâ€¦';
     await fsImport({throw:true});
     ans=await fsFetch();
   }

@@ -16,7 +16,7 @@ status: `Personal Finance\finance-v2-plan\PLAN.md`.
 | 2 Import from sheet | done 24 Oct 2026 |
 | 3 Read Firestore instead of the sheet | done 24 Oct 2026 |
 | 4 Expense tracker v2 writes Firestore (repo `expense-tracker-v2`) | built 25 Oct 2026 |
-| 5 Cutover: **Data → Switch to Firebase for good** (`fsCutover()`: last import, then `meta/settings.cutover=true`; the sheet stays online as a backup, untouched) | button added 25 Oct 2026 |
+| 5 Cutover: **Data â†’ Switch to Firebase for good** (`fsCutover()`: last import, then `meta/settings.cutover=true`; the sheet stays online as a backup, untouched) | button added 25 Oct 2026 |
 | 6 Live prices without the sheet (below) | done 25 Oct 2026 |
 | 8 FIRE page, Monte Carlo (below) | done 25 Oct 2026 |
 
@@ -28,7 +28,7 @@ Update this README in the same commit as each change. `git log` has the one-line
 - **Plan page:**
   - OK / NOT OK box for this year, flags for other years, settings under the table (v2.21, v2.34).
   - Total target per year = FIRE minimum save unless overridden (override tag + undo); spare / cut
-    worked out against it (v2.22-v2.26). Buffer in € next to safe and total rates (v2.45).
+    worked out against it (v2.22-v2.26). Buffer in â‚¬ next to safe and total rates (v2.45).
   - This year's column = actual so far + plan, same data as Trends per label (v2.37-v2.39).
   - Highlight changes = next 12M plan vs last 12M, up or down, income too (v2.32-v2.33).
   - Phone: Month / Year switch, one value column (Act/Plan or Year), 12M avg last, tap a plan
@@ -36,18 +36,18 @@ Update this README in the same commit as each change. `git log` has the one-line
   - **This-month tick (v2.65):** the white tick = where each label should be by today, from how
     its money was spread over the month in the last 12 months (needs are front-loaded). Fewer than
     3 months with money -> falls back to day / days in month. Group and total rows weight each
-    label's % by its plan. Green / yellow / red are judged against the tick. Hover shows € and %.
-  - **Δ since the 1st (v2.66):** on the first open of a month (after the cloud plan settles) the
+    label's % by its plan. Green / yellow / red are judged against the tick. Hover shows â‚¬ and %.
+  - **Î” since the 1st (v2.66):** on the first open of a month (after the cloud plan settles) the
     plan is copied into `PLAN.base` = {mi, at, m:{"k|g|l|d":{mi:value}}}, months from that month on;
-    it is saved with the plan in Firestore. Each plan cell shows a small ▲/▼ change vs that copy
+    it is saved with the plan in Firestore. Each plan cell shows a small â–²/â–¼ change vs that copy
     (green = better savings: income up or expenses down; red = worse). Rows deleted or renamed
     count in their label / group / total sums. A chip shows this year's savings change. The
-    **Δ since <day>** pill turns it on / off (localStorage `fs2-plan-delta-v1`).
-    **Δ start from archive…** (behind ⋯) reads an Archive file made earlier this month
+    **Î” since <day>** pill turns it on / off (localStorage `fs2-plan-delta-v1`).
+    **Î” start from archiveâ€¦** (behind â‹¯) reads an Archive file made earlier this month
     (`window.FS2_SNAP.plan`) and makes it the baseline; a plan from another month is refused.
   - Look (v2.66): one rounded table card sized to the table, row lines only, no category colour
     bars, soft year tint instead of violet, pill buttons, + and row tools show on hover (laptop).
-    Laptop tools: Δ, Undo and ⋯; Fold/Expand/Collapse/actual/Highlight/archive sit behind ⋯.
+    Laptop tools: Î”, Undo and â‹¯; Fold/Expand/Collapse/actual/Highlight/archive sit behind â‹¯.
   - Savings targets: "so far" counts this month as the bigger of actual or plan (v2.52).
   - SALARY RISE counts as safe income everywhere (v2.57).
 - **Trends page:**
@@ -59,30 +59,30 @@ Update this README in the same commit as each change. `git log` has the one-line
   - **Range (v2.59-v2.64):** tapping a year shows only that year, Jan-Dec (or to the last month
     with data). **From / To** = year + month drop-downs, shared by month bars and R12M and kept
     when R12M is switched on or off. Max 144 months: if wider, To stays and From moves up.
-    ‹ › move the range by one month. In R12M each point still sums its full 12 months.
+    â€¹ â€º move the range by one month. In R12M each point still sums its full 12 months.
     Month names on the x-axis, thinned on wide ranges (year under Jan); savings % labels thin
     out the same way, last month always labelled (v2.61). The old 12M..144M width box is gone.
-- **v2.67 (phone Plan):** this month's Δ shows inside the Act / Plan cell (the phone month view of
-  this month has no separate plan column); the Δ pill stays visible outside ⋯; the edit sheet
+- **v2.67 (phone Plan):** this month's Î” shows inside the Act / Plan cell (the phone month view of
+  this month has no separate plan column); the Î” pill stays visible outside â‹¯; the edit sheet
   slides up only when it opens (it re-ran its slide-up on every key and looked like it blinked).
-- **v2.68 (phone Plan):** the tool chips are gone from the phone toolbar. One **⚙ Options** button
-  opens a bottom sheet (`planOptsHtml()`, state `planOpts`) with big tap rows: Δ since <day> (with
-  the savings change), Δ start from archive, Highlight changes, <month> actual, Expand all,
+- **v2.68 (phone Plan):** the tool chips are gone from the phone toolbar. One **âš™ Options** button
+  opens a bottom sheet (`planOptsHtml()`, state `planOpts`) with big tap rows: Î” since <day> (with
+  the savings change), Î” start from archive, Highlight changes, <month> actual, Expand all,
   Collapse all, Undo; under them the Savings targets and Forecast settings boxes. On the phone
   those two boxes no longer sit under the table. The laptop layout is unchanged.
-- **v2.69 Δ month / Δ year:** besides `PLAN.base` (month start) the plan keeps `PLAN.baseY` =
+- **v2.69 Î” month / Î” year:** besides `PLAN.base` (month start) the plan keeps `PLAN.baseY` =
   {y, at, m}, made on the first open of a year from that month's copy (so = plan of 1 Jan). The
   plan only changes inside the app, so the first open of a month / year IS the plan of the 1st:
   no archive needed (the archive button stays for a one-off fix). 2026 has no Jan copy: its year
   start is the November one. Mode `planDlM` ('m' / 'y' / '' off, localStorage `fs2-plan-dmode-v1`);
-  laptop pills **Δ month** / **Δ year** (tap the active one = off), phone: two rows in Options.
-- **v2.70 Δ on the stock vests (RSU):** the RSU line is computed, so each start copy also keeps
+  laptop pills **Î” month** / **Î” year** (tap the active one = off), phone: two rows in Options.
+- **v2.70 Î” on the stock vests (RSU):** the RSU line is computed, so each start copy also keeps
   `px` (AMZN EUR close before the 1st, `amznMonthBase`) and `rsu` {l: vests, n: part kept}.
   `planBaseRsu()` rebuilds the start RSU per month and the line, Work income and Savings show
-  its ▲/▼. Copies made before v2.70 get `px` = close before 1 Nov and the vests as they are now
-  (so the Δ is the price move); "Δ start from archive..." also takes the vests from the archive.
+  its â–²/â–¼. Copies made before v2.70 get `px` = close before 1 Nov and the vests as they are now
+  (so the Î” is the price move); "Î” start from archive..." also takes the vests from the archive.
 - **Compare:** opens as T12M a year ago -> T12M now, Expenses waterfall, Avg/m on (v2.42-v2.43);
-  delta and % go from the first period to the second (v2.41, v2.44); ⇆ swap button (v2.56);
+  delta and % go from the first period to the second (v2.41, v2.44); â‡† swap button (v2.56);
   this month counted with mixMonth() when the Plan pill is on (v2.40).
 - **Query:** Download Excel (.xlsx) of the current view (v2.28); bulk Set value for ticked rows
   with undo, and a Depreciations editor per object (v2.46).
@@ -92,7 +92,7 @@ Update this README in the same commit as each change. `git log` has the one-line
   the newest TFR entry (1 Nov, v2.35).
 
 ### Edit a transaction, phone layout, account menu (27 Oct 2026)
-- **Query → Transactions: tap a row to edit it.** A box shows date, value, account, label,
+- **Query â†’ Transactions: tap a row to edit it.** A box shows date, value, account, label,
   detail, type, group and category 2 (each with suggestions from the data). **Save** writes only
   that row (`FS2Data.putTx`, one `tx.<id>` field like expense-tracker-v2; a new month moves it
   with `moveTx`); **Delete** removes it (`delTx`). A new label / detail copies type, group,
@@ -127,8 +127,8 @@ Update this README in the same commit as each change. `git log` has the one-line
   (hash stays `#savings`).
 - **Account button** (round icon, top right): email, uid, Copy uid, database state and Sign
   out live in its menu instead of the header line.
-- **FIRE wording:** hero = **Minimum save X** vs **Your plan Y**, "of income, today → FIRE age".
-  Both are ONE average over every month from today to the FIRE month (income + pension −
+- **FIRE wording:** hero = **Minimum save X** vs **Your plan Y**, "of income, today â†’ FIRE age".
+  Both are ONE average over every month from today to the FIRE month (income + pension âˆ’
   spending, one-offs left out), not a yearly figure. Dropped "100 dice rolls, not a promise",
   shorter fact labels and chart note; parameter hints are hidden on phones.
 - **Plan on phones:** narrower name column and cells, tool buttons wrap under the message, the
@@ -144,7 +144,7 @@ Update this README in the same commit as each change. `git log` has the one-line
   to the archive moment (so "this month", the plan start and the FIRE ages are as they were),
   storage is private to the file, prices are frozen, and the data layer is read-only (edits work
   on screen but are never saved; nothing reaches Firebase or the sheet). A yellow banner says
-  "Archive of <date> · read-only".
+  "Archive of <date> Â· read-only".
 - The button turns yellow, **"Archive (due)"**, when no archive was taken this calendar month
   (`settings.archiveAt`, shared by phone and laptop). Keep the files in a folder of your choice.
 - Code: `archHtml()` (page source + snapshot), `archBoot()`, `archDownload()`. Check:
@@ -155,8 +155,8 @@ the target age? Handoff and design: `finance-v2-plan\PLAN-fire.md`. Runs on its 
 browser: it reads only Firebase data (net worth, plan, forecast settings), never the sheet.
 
 - **Savings % at the top** (`fireSaveNeed`): the savings rate to keep until FIRE so that no more
-  than 100 % − target (10 %) of the scenarios are broke before the check age (90, setting
-  "Savings check age"). Savings rate = (income + pension − spending) ÷ (income + pension) over
+  than 100 % âˆ’ target (10 %) of the scenarios are broke before the check age (90, setting
+  "Savings check age"). Savings rate = (income + pension âˆ’ spending) Ã· (income + pension) over
   the months before FIRE, one-offs left out; only the spending before FIRE moves (binary search),
   spending after FIRE and the dice stay. Shown next to the plan's own rate (green = enough).
 - **Hero:** success rate (share of the 100 scenarios never broke before the target age), net
@@ -164,10 +164,10 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   earliest FIRE age that reaches the target (`fireSolveAge`), state pension a month.
 - **Chart (log scale, like the sheet):** your real month-end net worth so far (white), all 100
   scenarios (one colour each), median (thick green), Avg line (dashed), the followed scenario
-  (thick yellow). Markers Today / FIRE / Pension, x axis = year (age). Values ≤ € 10K sit on the
-  bottom line. "Real €" (default, today's money) or nominal. Hover / touch = month, age,
+  (thick yellow). Markers Today / FIRE / Pension, x axis = year (age). Values â‰¤ â‚¬ 10K sit on the
+  bottom line. "Real â‚¬" (default, today's money) or nominal. Hover / touch = month, age,
   P10 / median / P90 (or the actual value in the past).
-- **Follow one scenario:** pick 1 of the 100 (list sorted worst → best, or Worst / Median /
+- **Follow one scenario:** pick 1 of the 100 (list sorted worst â†’ best, or Worst / Median /
   Best). Table per year (`fireTrace`, same steps as the engine): return, start, growth, work
   income, pension + passion, expenses, tax on sales, end, gain share.
 - **Cards:** broke before 60 / 70 / 80 / 90 / 100, success if you stop today, and in 1 year.
@@ -176,26 +176,26 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   debounce, to `meta/settings.firej` v2 + `fs2-fire-v1`): birth month (1993-01), FIRE age 45,
   target age 100; start net worth = the Net Worth page (read-only), gain share today (blank =
   from your entries); **mean return = the yield in Forecast settings (Plan page, 8 %), read-only**;
-  spread 20 %, floor −80 %, cap +80 % (as the sheet),
+  spread 20 %, floor âˆ’80 %, cap +80 % (as the sheet),
   Normal or fat tails, dice number (seed, "New dice"), "Bad first 5 years", spread by age;
   **income growth = the salary rise in Forecast settings**, read-only; passion income + end age, **state pension from 72 = 60 % of
   today's monthly salary** (BASE in the plan this month, or a typed salary), grown with
   inflation from today, paid even if you stop working early; spending after FIRE 100 %,
   one-offs (year + EUR in January; negative = money in); tax 26 % on the gain share of what is
   sold (max 60 %); success target 90 %. Always 100 scenarios. Inflation from Forecast settings.
-- **Engine rules** (pure functions, `fireInputs` → `fireReturns` → `fireRun` → `fireStats`):
-  start = Net Worth page value + the tax on its gains (gross), cost base = gross × (1 − gain
+- **Engine rules** (pure functions, `fireInputs` â†’ `fireReturns` â†’ `fireRun` â†’ `fireStats`):
+  start = Net Worth page value + the tax on its gains (gross), cost base = gross Ã— (1 âˆ’ gain
   share today). The gain share then rises by itself as the money grows (savings add cost base,
   growth adds gain). To the plan end the incomes / expenses are the forecast's (`fcForecast`);
-  after it the plan's last year as a monthly average, income × (1+growth) and expenses ×
-  (1+inflation) each January. From the FIRE month: no work income, expenses × the after-FIRE
+  after it the plan's last year as a monthly average, income Ã— (1+growth) and expenses Ã—
+  (1+inflation) each January. From the FIRE month: no work income, expenses Ã— the after-FIRE
   factor, passion income. One random yearly return per scenario and year (mulberry32 +
-  Box–Muller), monthly factor (1+R)^(1/12). Savings are invested; a shortfall is sold grossed
-  up for 26 % × the gain share. Net worth ≤ 0 = broke. Shown values = net worth − 26 % of its
+  Boxâ€“Muller), monthly factor (1+R)^(1/12). Savings are invested; a shortfall is sold grossed
+  up for 26 % Ã— the gain share. Net worth â‰¤ 0 = broke. Shown values = net worth âˆ’ 26 % of its
   open gains (same as the Net Worth page).
 - **Check vs the sheet (step 9):** sheet-like inputs gave a mean net worth at 45 of about
-  € 1,9–2,0M vs the sheet's "FU average" € 2,29M, and 80–84 % success vs about 96 %. Expected
-  gap: other dice, monthly steps, and the sheet's € 7.089 / € 3.709 are "at horizon" amounts.
+  â‚¬ 1,9â€“2,0M vs the sheet's "FU average" â‚¬ 2,29M, and 80â€“84 % success vs about 96 %. Expected
+  gap: other dice, monthly steps, and the sheet's â‚¬ 7.089 / â‚¬ 3.709 are "at horizon" amounts.
 - Tests: `finance-v2-plan\tools\test_fire.js` (20 Node tests incl. the year-by-year trace
   matching the engine) and `_verify_fire.py` (headless Edge, untracked).
 - Removed after Stefano's review (25 Oct 2026): returns heat strip, coloured cards, 500 / 1000
@@ -207,7 +207,7 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   from next month to Dec of the plan's last year. The current month stays real.
 - `planToData()` turns the plan rows into DATA / DETAIL rows: incomes and expenses as typed,
   RSU vests as income leaf `STOCKS`, `SALARY RISE` (Work income), `INFLATION` (group Other).
-  `pvApply()` swaps them in for months ≥ `META.planFromMi`; `PV_REAL` keeps the real data,
+  `pvApply()` swaps them in for months â‰¥ `META.planFromMi`; `PV_REAL` keeps the real data,
   which is what the cache stores. Off (default) = every page exactly as before.
 - Savings page with the Plan pill: the **current month is the plan too** (`pvSavData()`, Savings
   only; the month view tags it "Plan", shows its savings % points like any whole month, the tooltip
@@ -220,7 +220,7 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   keyboard hints. On touch (`hover:none`) `txPickWire()` drops the `list` attribute and gives
   each list box (Account, Label, Detail, Type, Group, Category 2, Asset, Transfer to, Its asset)
   its own list `.txpick` on tap: all values, filtered while typing; Detail shows only the details
-  of the Label in the box. Tap = fill the box (fires input + change). Laptop keeps the datalist.
+  of the Label in the box. Tap = fill the box (fires input + change). Laptop keeps the datalist. v4.01: the list opens scrolled to the value already in the box.
 - **Net Worth privacy eye (v3.99, 11 Dec 2026):** a line eye icon next to "Net worth" in the
   hero card blurs ONLY the hero number (`.big.blur`, CSS blur). Tap again to show it. Saved per
   browser in `fs2-nwpriv-v1`. Chart, chips and tables are not touched.
@@ -228,11 +228,11 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   when the period includes the month in progress, the Sankey, the cards, the detail panel and
   its trend use `cfSrc()`: per label the bigger of actual so far and plan (`mixMonth()` /
   `mixDetail()`, same rule as Plan and Trends). Past months stay actual. The period label adds
-  "· <month> as plan (end of month)".
-- Marks: Savings bars faded + "Plan" / "+Plan"; Compare pickers "(plan)" and a "· Plan" column
-  header; Cash Flow period label "· Plan from …"; Years Paid = forecast net worth / T12M
+  "Â· <month> as plan (end of month)".
+- Marks: Savings bars faded + "Plan" / "+Plan"; Compare pickers "(plan)" and a "Â· Plan" column
+  header; Cash Flow period label "Â· Plan from â€¦"; Years Paid = forecast net worth / T12M
   expenses, dashed after Now. Saved per browser (`fs2-planview-v1`).
-- Plan menu extras: "Add an extra once a year…" (+amount on one month every year),
+- Plan menu extras: "Add an extra once a yearâ€¦" (+amount on one month every year),
   HOLIDAYS planned as one row, Salary rise % (BASE + TFR) in Forecast settings.
 - Plan page **"Oct 26 actual"** column (after Last 12M): this month's actual so far / plan
   per row, group and total (`planActual()`, real data only). Bar = actual / plan, white tick =
@@ -244,7 +244,7 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   target, dot = actual so far. "On / off track: X spare (or spend X less) by Dec, Y a month".
   Table per year to the plan end (`ytYears()`), rates green at or above target, red below.
   Each year has its own safe / total target (`forecastj.tYears[YYYY] = {s, t}`, edited in its
-  row; grey dashed = the default), plus "Spare / cut" = safe income × (1 − target) − expenses.
+  row; grey dashed = the default), plus "Spare / cut" = safe income Ã— (1 âˆ’ target) âˆ’ expenses.
 
 ### Live prices, gains and tax (phase 6, no Google Sheet)
 - **Shares held** box under the Net Worth tables: account, asset, ISIN, shares (decimals
@@ -255,8 +255,8 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   quote. A stock answers on STOCK, an ETF on FUND; `priceOf()` tries both. A failed price
   leaves that holding at its value from your data. Refreshed every 5 min.
 - **Gains** (`nwGains()`), per VARIABLE holding, V = live value or its balance:
-  all time = V − money put in (all rows except APPRECIATION); this month / this year =
-  V − balance before the period − money put in during it. Checked 25 Oct 2026 against the
+  all time = V âˆ’ money put in (all rows except APPRECIATION); this month / this year =
+  V âˆ’ balance before the period âˆ’ money put in during it. Checked 25 Oct 2026 against the
   sheet's NETWORTH table: same to the cent. Rows carry `inflow` next to `flows` for this.
 - **CAPGAIN** (tax on gains) = 26 % (`TAX_RATE`, conservative, Stefano's choice) of each
   variable holding's positive all-time gain. Replaces the sheet's CAPITALGAIN value.
@@ -268,7 +268,7 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   a map indexes every field of every row and the first import failed with "Transaction too
   big" (25 Oct 2026). Imports commit in batches of up to 3,000 rows. Rows saved by
   expense-tracker-v2 sit next to it as `tx.<id>` fields, deletes as `del.<id>`; `data.js`
-  reads `txj + tx − del`. Tx short keys: `d` date, `a` ACCOUNT, `v` VALUE, `l` LABEL,
+  reads `txj + tx âˆ’ del`. Tx short keys: `d` date, `a` ACCOUNT, `v` VALUE, `l` LABEL,
   `dt` DETAIL, `acd` ASSETCLASSDETAILS, `ac` ASSETCLASS, `var`, `liq`, `ty` TYPE, `av`
   AVAILABLE, `c1`/`c2`/`c3` CATEGORY1-3, `acdf` ASSETCLASSDETAILSFORM, `o` row order in the
   month, `live:true` on the CAPGAIN / ApprecTaxes row.
@@ -305,7 +305,7 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
 - **Parity (24 Oct 2026):** Net Worth, Savings, Compare and Years Paid show the same text as
   v1; yearly income / expenses match to the cent. Two known, intended differences: v1's
   Cash Flow year list has a stray "1899" (from the blank rows, v2 drops it) and the Query
-  all-time total can differ by €1 (v1 rounds each row, v2 keeps cents). Report:
+  all-time total can differ by â‚¬1 (v1 rounds each row, v2 keeps cents). Report:
   `finance-v2-plan\reports\import-2026-10-24.md`. Check: `_verify_v2_parity.py` (untracked).
 
 - **Sign-in gate:** `#gate` covers the page until Firebase reports a signed-in user,
@@ -344,7 +344,7 @@ now carry the `fs2-` prefix).
 
 A single, self-contained web page that renders a money-flow **Sankey diagram**
 and a detailed **assets & liabilities table** from a Google Sheet. No build step,
-no dependencies, no data stored in this repo — it reads the sheet live in the
+no dependencies, no data stored in this repo â€” it reads the sheet live in the
 browser.
 
 **v1 live:** https://stefanoamato93-wq.github.io/finance-sankey/
@@ -380,7 +380,7 @@ pages. Only the page on screen is shown **and drawn**:
 - **Shared state:** exclusions made on the Sankey, Avg/m and K apply on every page.
   The **Avg/m | K** toggles are one element (`#toggles`) that moves into the page on
   screen: the controls row on Cash Flow, the section header elsewhere. Avg/m is hidden
-  on Net Worth and Years Paid, where it changes nothing. The "N excluded · Include all"
+  on Net Worth and Years Paid, where it changes nothing. The "N excluded Â· Include all"
   pill stays on Cash Flow; Compare and Savings show their own "N excluded" notes.
 - `buildNetWorth()` always keeps the live net worth (`NW_NOW`) current, even while Net
   Worth is hidden, so the Years Paid "Now" point is right without visiting Net Worth.
@@ -388,7 +388,7 @@ pages. Only the page on screen is shown **and drawn**:
   `measureSticky()` / `onScrollSticky()`. `build()` = range + `buildSankey()` (Cash Flow
   only) + the guarded charts. Check: `_verify_pages.py [shot]` (untracked).
 
-### Plan (Future Expenses, editable, to Dec 2030) — added 24 Oct 2026
+### Plan (Future Expenses, editable, to Dec 2030) â€” added 24 Oct 2026
 An editable plan of future spending, the app-only replacement for the sheet's own plan.
 It does **not** touch the Google Sheet: the plan lives **only in this browser**
 (`finance-sankey-plan-v1` in localStorage). Nothing is sent anywhere.
@@ -401,12 +401,12 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   header (or **Show all months**) to open its 12 months; **Fold all years** closes them.
   The name column and the header row stay put while scrolling.
 - **Editing:** every month cell and every folded-year cell is an input. Accepts `1.200`,
-  `1200`, `1,2K`, `€ 950`; the sign is ignored (amounts are spend). A year cell spreads
-  its total evenly over its months (rounding on the last). Enter / ↓ / ↑ move down / up
+  `1200`, `1,2K`, `â‚¬ 950`; the sign is ignored (amounts are spend). A year cell spreads
+  its total evenly over its months (rounding on the last). Enter / â†“ / â†‘ move down / up
   the same column, Esc drops the typing. Totals update on every change.
-- **Row tools (`⋯`):** Repeat the focused month to Dec 2030 · Same amount every month ·
+- **Row tools (`â‹¯`):** Repeat the focused month to Dec 2030 Â· Same amount every month Â·
   Grow by % each year (each month = same month a year earlier + p%; the first year stays)
-  · Set to zero · Delete row. **`+`** on a group adds a label, on a label adds a detail.
+  Â· Set to zero Â· Delete row. **`+`** on a group adds a label, on a label adds a detail.
 - **First open:** every detail is filled with its last-12-month average per month
   (rounded to tens; refund-only rows left out). **Restart** does this again.
 - **Undo** (30 steps), **Export** (JSON download, the backup) and **Import** (loads an
@@ -416,7 +416,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
 
 #### v2 Plan: incomes, stock vests, inflation, settings (25 Oct 2026)
 - **Incomes too.** Rows carry a kind `k: 'I' | 'E'` (plan `v: 2`; a v1 plan is migrated on
-  load, `k` missing = `'E'`). On top: **Savings** (income − expenses, red when negative),
+  load, `k` missing = `'E'`). On top: **Savings** (income âˆ’ expenses, red when negative),
   **Total income** with *Work income* / *Non-work income* (one row per income leaf, seeded
   with its last-12-month average, rounded to tens), then **Total expenses** and the expense
   groups as before. A v1 plan gets its income rows once (`incSeeded`), without moving its
@@ -433,17 +433,17 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   is added again.
 - **v3.97 (10 Dec 2026) - Query chips match whole words:** a search chip now matches a whole word in account, label, detail, type, group or category 2 (`T` finds the value T, not every name with a T in it). Text still being typed matches anywhere (`q.part`), so the list keeps filtering live.
 - **v3.96 (10 Dec 2026) - Query search AND / OR:** two pills **AND | OR** (`#qWMode`, `q.wmode`, saved) next to the Query Search box. AND (default) = every chip must match; OR = any chip is enough. The summary joins the words with "or" in OR mode.
-- **v3.95 (9 Dec 2026) - phone: full category names:** the phone value column is 27% wide (was 38%) and the category gains are 10.5px, so Pension Fund and Emergency Fund fit next to `+x% · +y%/y` without "…".
-- **v3.94 (9 Dec 2026) - category gains in the name cell:** v3.93 put `+37,7% · +12,9%/y` in the fixed-width value column, so on the phone the amount was cut (400… / 48.7…). The gains now sit at the right end of the category NAME cell (flex, `margin-left:auto`), and the value cell holds only the amount.
-- **v3.93 (9 Dec 2026) - category XIRR on the same line:** the category row reads `+37,6% · +11,2%/y` on one line, same size, instead of the XIRR small under the all-time %.
+- **v3.95 (9 Dec 2026) - phone: full category names:** the phone value column is 27% wide (was 38%) and the category gains are 10.5px, so Pension Fund and Emergency Fund fit next to `+x% Â· +y%/y` without "â€¦".
+- **v3.94 (9 Dec 2026) - category gains in the name cell:** v3.93 put `+37,7% Â· +12,9%/y` in the fixed-width value column, so on the phone the amount was cut (400â€¦ / 48.7â€¦). The gains now sit at the right end of the category NAME cell (flex, `margin-left:auto`), and the value cell holds only the amount.
+- **v3.93 (9 Dec 2026) - category XIRR on the same line:** the category row reads `+37,6% Â· +11,2%/y` on one line, same size, instead of the XIRR small under the all-time %.
 - **v3.92 (9 Dec 2026) - XIRR on category rows:** in the By category table, each closed category row (Stocks, Pension Fund, Real Estate, Emergency Fund...) shows its yearly yield under the all-time %, small (`grpPctX`, class `cgx` / `cgy`): one XIRR on all its holdings joined (`xOf`, same as the row XIRR). Faded when held under 1 year. The Area map keeps only the all-time %.
 - **v3.91 (9 Dec 2026) - new app icon:** rising bars + green trend arrow on a deep-teal tile (Chrome tab, home screen, install). Icon links cache-busted with `?v=3.91`.
 - **v3.90 (8 Dec 2026) - one size for all grey lines:** `nwFitLive()` fits each live / gain line, then gives all of them the smallest size found (open rows only), so short lines (e.g. VALL, Trade Republic) are no longer bigger than the rest.
-- **v3.89 (8 Dec 2026) - no 1px cut:** `nwFitLive()` shrinks the grey line until it fits exactly (it allowed 1px over, which showed a `…` on the Priamo Pension Fund line).
-- **v3.88 (8 Dec 2026) - live line uncut on phone:** at 680px or less the `shares × price` part of a live row's grey line (`.qp`) is hidden, so `LIVE · VWCE · +60.145 (+49,7%) · +13,9%/y` fits without the `…` cut. Laptop keeps it.
-- **v3.87 (8 Dec 2026) - XIRR next to the all-time gain:** the XIRR chip on Assets & Liabilities is gone (the switch is back to By category | By account; a saved 'xirr' view opens By category). Instead every table row that shows an all-time gain `+x (+y%)` (live holdings, Pension Fund, rows with APPRECIATION) adds ` · +z%/y` = that row's own yearly yield (XIRR), on its own account's flows (so VWCE on Degiro and VWCE on Directa each have theirs). Held under 1 year = dimmed, with a tooltip. The **All time** chip in Investment gains adds the XIRR of all those rows together. Helpers `nwXirrOf(inflows, V, nowD)` -> `{x, yrs}` and `nwXirrTag(r)`; `nwYieldBox()` is kept in the code but no longer shown.
+- **v3.89 (8 Dec 2026) - no 1px cut:** `nwFitLive()` shrinks the grey line until it fits exactly (it allowed 1px over, which showed a `â€¦` on the Priamo Pension Fund line).
+- **v3.88 (8 Dec 2026) - live line uncut on phone:** at 680px or less the `shares Ã— price` part of a live row's grey line (`.qp`) is hidden, so `LIVE Â· VWCE Â· +60.145 (+49,7%) Â· +13,9%/y` fits without the `â€¦` cut. Laptop keeps it.
+- **v3.87 (8 Dec 2026) - XIRR next to the all-time gain:** the XIRR chip on Assets & Liabilities is gone (the switch is back to By category | By account; a saved 'xirr' view opens By category). Instead every table row that shows an all-time gain `+x (+y%)` (live holdings, Pension Fund, rows with APPRECIATION) adds ` Â· +z%/y` = that row's own yearly yield (XIRR), on its own account's flows (so VWCE on Degiro and VWCE on Directa each have theirs). Held under 1 year = dimmed, with a tooltip. The **All time** chip in Investment gains adds the XIRR of all those rows together. Helpers `nwXirrOf(inflows, V, nowD)` -> `{x, yrs}` and `nwXirrTag(r)`; `nwYieldBox()` is kept in the code but no longer shown.
 - **v3.86 (8 Dec 2026) - Trends search on phone:** at 680px or less the Search box gets its own full-width row above the selects, and the selects share the row below.
-- **v3.85 (8 Dec 2026) - Trends search:** a **Search** box (`#cfFind`, magnifier icon) at the end of the Trends picker row (`#cfpath`). Typing part of a name lists every picker entry that holds it (totals, macro categories, labels, details, Food / Non-food), accents and case ignored, up to 30 rows: names that start with the text first, then higher levels. Each row shows its colour dot and its path (e.g. `Needs › HOUSING`) so details with the same name are told apart. Tap a row, or arrows + Enter, to plot it (same `cfPick(key)` as the selects, so the three selects follow); Esc clears. Helpers `cfFindRender()` / `cfFindGo(key)`.
+- **v3.85 (8 Dec 2026) - Trends search:** a **Search** box (`#cfFind`, magnifier icon) at the end of the Trends picker row (`#cfpath`). Typing part of a name lists every picker entry that holds it (totals, macro categories, labels, details, Food / Non-food), accents and case ignored, up to 30 rows: names that start with the text first, then higher levels. Each row shows its colour dot and its path (e.g. `Needs â€º HOUSING`) so details with the same name are told apart. Tap a row, or arrows + Enter, to plot it (same `cfPick(key)` as the selects, so the three selects follow); Esc clears. Helpers `cfFindRender()` / `cfFindGo(key)`.
 - **v3.84 (8 Dec 2026) - Query Type All / None:** two pills after the Type checkboxes (`#qTypeAll`): **All** ticks every type, **None** unticks them all; the pill lights up when that state is set.
 - **v3.83 (8 Dec 2026) - Query Month pick:** a **Month** dropdown (`#qMonth`, Jan-Dec) after the Year dropdown in the Query date presets sets the 1st to the last day of that month. It uses the year shown in Year, else the year of From, else this year. When one whole month is set, Year shows its year and Month its month, so changing Year keeps the month (e.g. Oct 2026 -> Oct 2025). Month back to 'Month' sets the whole year. Helpers `qMonthRange()` / `qMonthOf()`.
 - **v3.82 (8 Dec 2026) - "Monthly %" label off the line:** in the `%` chart the gap between the % line and the monthly bars grows from 6 to 16 (viewBox units), and the "Monthly %" label sits in the middle of that gap, so it no longer covers the line when the line dips low.
@@ -469,7 +469,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
 - **v3.62 (30 Nov 2026) - Area sizes:** blocks use the real value again, with a 2,5% minimum so small labels fit.
 - **v3.61 (30 Nov 2026) - Area detail:** Other only for groups under 1%; block size = value^0.6 so small groups are readable; small blocks also show their %.
 - **v3.60 (30 Nov 2026) - Area redesign:** Area is now its own Table | Area pill; blocks follow By category / By account (no repeated assets), small groups joined into Other, rounded dark tinted blocks in the site style.
-- **v3.59 (30 Nov 2026) - Area labels:** the small line of a block shows category + account (e.g. Stocks · Directa).
+- **v3.59 (30 Nov 2026) - Area labels:** the small line of a block shows category + account (e.g. Stocks Â· Directa).
 - **v3.58 (30 Nov 2026) - Net Worth Area view:** By category | By account | **Area** pill; Area draws a
   treemap of the assets (category blocks, holdings inside, size = value, tap for details).
 - **v3.57 (30 Nov 2026) - Next vests uses actuals:** a vest month that already has real Work income > STOCKS
@@ -488,8 +488,8 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   assigned)** (`addpvest`) adds a row stored as `{date, shares, planned:true}` for a grant not
   given yet: italic, with a dashed "planned" tag. It counts like any other vest (shares x AMZN
   price x part kept) in the Plan, Trends, Net Worth "Next vests" chip and FIRE; set its month,
-  year and expected shares, remove it with ✕. `fcNorm()` keeps the `planned` flag.
-- **v3.42 (27 Nov 2026) - XEON:** the Emergency Fund at DIRECTA is the ETF XEON (LU0290358497). `renX()` turns asset EMERGENCY FUND on DIRECTA into XEON (rows via `renRow()`, renamed by `renAutoFix()` on the first open; Shares held; live cache); the group stays EMERGENCY FUND. So it shows like the stocks: "LIVE · XEON · shares × price". Live holdings show their ticker in capitals (XEON, VWCE).
+  year and expected shares, remove it with âœ•. `fcNorm()` keeps the `planned` flag.
+- **v3.42 (27 Nov 2026) - XEON:** the Emergency Fund at DIRECTA is the ETF XEON (LU0290358497). `renX()` turns asset EMERGENCY FUND on DIRECTA into XEON (rows via `renRow()`, renamed by `renAutoFix()` on the first open; Shares held; live cache); the group stays EMERGENCY FUND. So it shows like the stocks: "LIVE Â· XEON Â· shares Ã— price". Live holdings show their ticker in capitals (XEON, VWCE).
 - **v3.41 (27 Nov 2026):** Net Worth group rows drop the CSS ALL CAPS, so they read in Title Case ("Pension Fund"). The rename ran at 09:28: 636 of 12,515 rows in 61 months, Net Worth per group unchanged (book 471.246,21 before and after), `holdingsj` and `listsj` updated, 0 rows left.
 - **v3.40 (27 Nov 2026) - account and group rename:** names change in the data and on screen.
   | Before | After | Fields |
@@ -517,24 +517,24 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   an **Its asset** box, and a transfer to the same account is allowed when the asset differs.
 - **v3.39 (27 Nov 2026) - Backup / Rename:** Account menu > **Backup / Rename** > **Download backup** saves every month doc as stored (txj, tx, del), `meta/settings`, `plan/current` and `amex/benefits` as one JSON file (`finance-backup_YYYY-MM-DD_HHMM.json`, `FS2.data.exportRaw()` in data.js; timestamps as `{_ts: ms}`). The same box holds the one-off account rename (see below).
 - **v3.38 (26 Nov 2026) - push test:** no app changes; version bump only, to check pushing works from the new laptop.
-- **v3.37 (25 Nov 2026) – RSU this month by hand:** the month in progress can be set on the
+- **v3.37 (25 Nov 2026) â€“ RSU this month by hand:** the month in progress can be set on the
   RSU row (laptop: box in this month's column; Act/Plan cell or phone: tap opens the keypad
-  sheet with chips Actual / Stock plans / Plan now). Stored as `PLAN.rsuOv = {mi: €}` (synced
+  sheet with chips Actual / Stock plans / Plan now). Stored as `PLAN.rsuOv = {mi: â‚¬}` (synced
   with the plan; only the current month counts, older keys ignored). `fcRsuByMi(..., noOv)`
   applies it everywhere (Plan, Trends, Net Worth); start copies (`planBaseRsu`) skip it, so
-  the Δ shows the change. Empty box (or picking the Stock plans amount) = back to automatic.
+  the Î” shows the change. Empty box (or picking the Stock plans amount) = back to automatic.
   Undo covers it (`planUndoOv`). Use case: a stock sale booked as actual Extra > Stocks.
-- **RSU** (read-only line in Work income): for each vest, shares × live AMZN EUR price ×
-  the part kept. Price = the `…|AMZN` holding's live price, else one onvista read
+- **RSU** (read-only line in Work income): for each vest, shares Ã— live AMZN EUR price Ã—
+  the part kept. Price = the `â€¦|AMZN` holding's live price, else one onvista read
   (`amznPrice()`, ISIN US0231351067). Stefano sells the shares at once, so it is cash income.
   The last good price is kept in this browser (`fs2-amzn-px-v1`, 30 Oct 2026), so a reload
   draws the vests at once instead of 0 on the Trends bars (STOCKS); the live read still runs,
   retries on failure (5 s, 15 s, 45 s, 2 min, 5 min) and redraws the open page when the price
   lands or moves (`amznSet()`; before, only Plan / Net Worth redrew and Trends stayed at 0).
   Vests before this month show as `past` and count nothing.
-- **INFLATION** (read-only line, own group): for every month, all planned expenses ×
-  ((1 + rate)^years − 1), one step every January after the year of `inflationFrom`
-  (this year = 0, next year = 2 %, then 4,04 %…; `fcInflF()`). Base amounts stay flat.
+- **INFLATION** (read-only line, own group): for every month, all planned expenses Ã—
+  ((1 + rate)^years âˆ’ 1), one step every January after the year of `inflationFrom`
+  (this year = 0, next year = 2 %, then 4,04 %â€¦; `fcInflF()`). Base amounts stay flat.
   Incomes are not inflated.
 - Code: `fcNorm`, `fcGet`, `fcSave`, `planEnd`, `planExtendRows`, `fcInflF`, `fcRsuByMi`,
   `amznPrice`, `planMigrate`, `planSeedInc`, `fcBoxHtml`, `fcField`, `fcAct`.
@@ -545,8 +545,8 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
 #### Forecast to the plan's end (25 Oct 2026)
 - **Engine** (pure `fcForecast(nw0, mi0, mi1, rows, fc, price)`): starts from the live net
   worth today (`NW_BASE`, the hero value) and runs from **next month** to Dec of the end year
-  (the current month stays real). Each month: save = planned income + RSU − planned expenses
-  − INFLATION; growth = net worth × ((1 + yield)^(1/12) − 1), so 8 % a year compounds to
+  (the current month stays real). Each month: save = planned income + RSU âˆ’ planned expenses
+  âˆ’ INFLATION; growth = net worth Ã— ((1 + yield)^(1/12) âˆ’ 1), so 8 % a year compounds to
   exactly 8 %; first draft: the **whole** net worth earns the yield (Stefano's choice). No
   tax on future gains yet (today's CAPGAIN is already in the start value).
 - `fcRefresh()` keeps `FORECAST` (one entry per month: inc, rsu, exp, infl, save, nwStart,
@@ -554,27 +554,27 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   AMZN price move), called from `buildNetWorth()`. The plan is loaded / seeded for it even
   if the Plan page was never opened (`planEnsure()`).
 - **Net Worth sparkline:** the line continues to Dec of the end year as a **dashed, faded**
-  forecast after a dotted "now" line; the scrubber reads `Forecast · Mon YYYY · value` there;
-  the right label reads `Oct 2026 → Dec 2030 forecast`. The hero number stays the live value.
+  forecast after a dotted "now" line; the scrubber reads `Forecast Â· Mon YYYY Â· value` there;
+  the right label reads `Oct 2026 â†’ Dec 2030 forecast`. The hero number stays the live value.
 - **Money put in line (v2.71, 11 Nov 2026):** a soft gold line (`#f2c46d`) under the green
   net worth line, past months only. It is the same running sum without the `APPRECIATION`
   rows (`h.inflow`) and without live price gains, so the gap between the two lines is the
-  appreciation. A small legend sits top-left; the scrubber adds `put in €X` and a gold dot.
-- **Chart dates ⚙ (v2.72, 11 Nov 2026):** a small ⚙ after the right label opens From / To
+  appreciation. A small legend sits top-left; the scrubber adds `put in â‚¬X` and a gold dot.
+- **Chart dates âš™ (v2.72, 11 Nov 2026):** a small âš™ after the right label opens From / To
   (month + year dropdowns) and Reset. The window can sit in the past, span today, or be
   forecast only. Saved on the device (localStorage `fs2-nwrange-v1`, month indexes; null =
-  start of history / end of forecast). The ⚙ turns gold while a custom range is set.
+  start of history / end of forecast). The âš™ turns gold while a custom range is set.
 - **Money put in, forecast (v2.73, 11 Nov 2026):** the gold line now runs to the forecast
   end, dashed. Each future month adds the forecast's `save` (planned income + salary rise +
-  RSU − planned expenses − inflation) and leaves out its `growth`, so the gap to the green
+  RSU âˆ’ planned expenses âˆ’ inflation) and leaves out its `growth`, so the gap to the green
   dashed line is the expected appreciation. The scrubber shows `put in` there too.
 - **Money put in, month in progress (v3.29, 16 Nov 2026):** the current month's point
   counts income / expenses / taxes as `mixMonth` does (per label the bigger of real so far
   and plan), like Plan and Trends. Before, mid-month costs booked with the salary not yet
-  paid made the gold line drop (e.g. Oct 336.931 → Nov 333.791). Transfers stay real.
+  paid made the gold line drop (e.g. Oct 336.931 â†’ Nov 333.791). Transfers stay real.
 - **Bigger laptop chart (v2.74, 11 Nov 2026):** above 680px wide the sparkline is 96px tall
   (was 58px) and up to 720px wide (was 520px). The phone size is unchanged (46px).
-- **Chart dates icon (v2.75, 11 Nov 2026):** the ⚙ emoji is replaced by a small 11px
+- **Chart dates icon (v2.75, 11 Nov 2026):** the âš™ emoji is replaced by a small 11px
   line calendar icon (inline SVG, muted, gold when a custom range is set).
 - **Trends FIRE line (v2.88, 13 Nov 2026):** the Trends savings % band (bars view and Rolling
   12M view) has a dotted gold straight line at the FIRE minimum save (`FIRE_NEED`, the total
@@ -604,10 +604,10 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   plus planned months) is drawn in the same faded plan style as an all-plan year
   (`lyOp` / `lyTx` now also take `pvPart`), because the year is not complete.
 - **v3.34 (23 Nov 2026):** Plan page: the top-left table cell (was "Category") holds one
-  toggle button (`.pcat`, phone and laptop): "▾ Collapse" while any group or detail is open,
-  else "▸ Expand". It fires `detclose` / `detopen` on press, like before. Expand all /
-  Collapse all are no longer rows in the ⚙ Options sheet.
-- **v3.33 (21 Nov 2026):** the yellow "Showing last loaded data (from ...) — refreshing…" line
+  toggle button (`.pcat`, phone and laptop): "â–¾ Collapse" while any group or detail is open,
+  else "â–¸ Expand". It fires `detclose` / `detopen` on press, like before. Expand all /
+  Collapse all are no longer rows in the âš™ Options sheet.
+- **v3.33 (21 Nov 2026):** the yellow "Showing last loaded data (from ...) â€” refreshingâ€¦" line
   (`#dataBadge`) is gone: `showBadge()` returns at once. Cached data still paints first.
 - **v3.19 (15 Nov 2026):** FIRE hero row **"Returns drawn"** (`res.rs`, worked out in `fireCore`,
   so in the worker): over every scenario-year of `R`, the average and spread the dice really drew,
@@ -636,12 +636,12 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
 - **v3.26 (15 Nov 2026):** phone Plan, **Savings %** row = **plan only** (no actuals, also in the
   current month's Act / Plan cell and in the year column), safe on top / total below, each with its
   change in % points vs the starting plan: Month view vs `PLAN.base` (1st of the month), Year view
-  vs `PLAN.baseY` (1 Jan). Always on, independent of the Δ month / Δ year option (`pcTdPlan`,
+  vs `PLAN.baseY` (1 Jan). Always on, independent of the Î” month / Î” year option (`pcTdPlan`,
   `dSumS`). Laptop unchanged.
 - **v3.27 (15 Nov 2026):** Savings % change (`dpp`, phone and laptop) always has 1 decimal
-  ("▲ 2,0", not "▲ 2"); no change shows a plain "0,0" (no arrow) instead of being hidden,
+  ("â–² 2,0", not "â–² 2"); no change shows a plain "0,0" (no arrow) instead of being hidden,
   whenever a starting plan is there to compare with.
-- **v3.28 (15 Nov 2026):** laptop Plan, Savings % row: "51,1% ▲ 11,6" ran into the next cell and the
+- **v3.28 (15 Nov 2026):** laptop Plan, Savings % row: "51,1% â–² 11,6" ran into the next cell and the
   last column's change went under the scrollbar. Now the change is 9px with a narrow space after the
   arrow, and the % cells have 2px / 4px side padding, so value + change fit the 74px column.
   Columns keep one fixed width (Stefano: "always the same"); the change sits in a fixed 26px slot,
@@ -650,17 +650,17 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   details with no plan row goes to the label's "(not in plan)" line (created if needed, or the
   label's single row); labels with no plan row at all go to NOT IN PLAN.
 - **v3.16 (14 Nov 2026):** Plan Savings % values: 1 decimal, normal weight (not bold).
-- **v3.15 (14 Nov 2026):** FIRE hero "Pension from 72" adds "; a pizza costs € X" (a € 10
+- **v3.15 (14 Nov 2026):** FIRE hero "Pension from 72" adds "; a pizza costs â‚¬ X" (a â‚¬ 10
   pizza today grown with inflation to the pension year), for scale.
 - **v3.14 (14 Nov 2026):** Plan table fills the frame (`.planscroll` width auto, table
-  min-width 100%), so its right edge lines up with the OK box and the ⚙.
+  min-width 100%), so its right edge lines up with the OK box and the âš™.
 - **v3.13 (14 Nov 2026):** Savings % cells: safe on top, total below (muted), each with its
-  own small change; values below −99% show "<−99%"; no more sideways scroll. Total rows a bit
+  own small change; values below âˆ’99% show "<âˆ’99%"; no more sideways scroll. Total rows a bit
   smaller (13px, 700). OK / NOT OK box sits inset from the frame with a soft gradient.
 - **v3.12 (14 Nov 2026):** Savings % row uses the same `tr.tot.big` look as Total income /
-  expenses, and shows the change vs the start plan (Δ month / Δ year, `PLAN.base`) under each
-  cell in % points, safe / total (▲ green, ▼ red).
-- **v3.11 (14 Nov 2026):** Plan table: the € Savings row is gone; a "Savings % (safe / total)"
+  expenses, and shows the change vs the start plan (Î” month / Î” year, `PLAN.base`) under each
+  cell in % points, safe / total (â–² green, â–¼ red).
+- **v3.11 (14 Nov 2026):** Plan table: the â‚¬ Savings row is gone; a "Savings % (safe / total)"
   row closes the table (`savPc`; safe = CF_SAFE income minus expenses, per column, 12M avg and
   this month's actual too). Total income / Total expenses rows (`tr.tot.big`) are bigger and
   brighter. Phone and laptop.
@@ -677,7 +677,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   groups on top, Needs / Wants / Liberality / Taxes at the bottom, no leaf bars. End-row
   labels take the first free line (thin leader line when moved), so they never overlap.
   Tapping a top or bottom group (`cfVSel`) lists its items under the chart (`#skList`:
-  colour, name, €, % of income); tap again or ✕ to close; a row opens the item panel.
+  colour, name, â‚¬, % of income); tap again or âœ• to close; a row opens the item panel.
   Middle nodes still open their panel.
 - **v3.06 (14 Nov 2026):** Years Paid is no longer in the top tab row. It is the second tab
   inside Trends (`.subtabs`: Cash flow = page `savings`, Years paid = page `life`); the
@@ -694,29 +694,29 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
 - **Pension pay includes TFR and food tickets (v3.04, 14 Nov 2026):** the pension base in
   `fireBase` now counts all Work income rows (BASE, bonus, TFR, FOODTICKETS...) except STOCKS /
   RSU rows, plus RSU vests; the salary rise applies to BASE and TFR, as in the forecast.
-- **Pension hint in steps (v3.03, 13 Nov 2026):** the pension hint now reads in nominal €, step
+- **Pension hint in steps (v3.03, 13 Nov 2026):** the pension hint now reads in nominal â‚¬, step
   by step: total pay in the plan's last year (a year and a month; `B.salNom`, `B.salY` from
   fireBase) -> pension % of it that year -> grown with inflation to the pension year.
-- **Nominal € (v3.02, 13 Nov 2026):** FIRE always shows nominal € (`FIRE_V.real` forced false),
-  not today's €. The hero "Pension from 72" shows the nominal monthly amount at that age.
-  Inputs (total pay, passion income) are still typed in today's €.
-- **FIRE clean-up (v3.01, 13 Nov 2026):** the "Today's €" pill is gone; FIRE always shows
-  today's € (`FIRE_V.real` forced true). Parameter hints no longer quote fixed numbers that can
+- **Nominal â‚¬ (v3.02, 13 Nov 2026):** FIRE always shows nominal â‚¬ (`FIRE_V.real` forced false),
+  not today's â‚¬. The hero "Pension from 72" shows the nominal monthly amount at that age.
+  Inputs (total pay, passion income) are still typed in today's â‚¬.
+- **FIRE clean-up (v3.01, 13 Nov 2026):** the "Today's â‚¬" pill is gone; FIRE always shows
+  today's â‚¬ (`FIRE_V.real` forced true). Parameter hints no longer quote fixed numbers that can
   differ from the boxes (spread, worst / best year, pension %, tax, target); the tax texts use
   the real rates (P.tax, TAX_RATE). Phone: smaller hero numbers (21px), only net worth /
   earliest stop age / pension in the facts, the 7 run-out cards in a tight 4-column grid,
   smaller New dice, hover label and year table.
-- **Log / normal axis (v3.00, 13 Nov 2026):** a **Log** pill next to "Today's €" on the FIRE
+- **Log / normal axis (v3.00, 13 Nov 2026):** a **Log** pill next to "Today's â‚¬" on the FIRE
   chart (`FIRE_V.lin`, saved with the view; on = log as before). Off = normal axis from 0, the
   top fitted to the 75 % band and the real history (the 95 % band runs off the top, clipped).
 - **Pension on total pay (v2.99, 13 Nov 2026):** the pension base (`B.salary` in `fireBase`) is
   no longer BASE in the first plan month. It is total work pay over the plan's LAST 12 months
   (Dec of the plan's end year back 12 months, so it moves when a year is added on the Plan
   page): every Work income row except TFR and FOODTICKETS, + the salary rise on BASE, + RSU
-  vests, per month, brought back to today's € with inflation. The pension then grows with
-  inflation from today as before. "Salary today" is now "Total pay (monthly, today's €)".
+  vests, per month, brought back to today's â‚¬ with inflation. The pension then grows with
+  inflation from today as before. "Salary today" is now "Total pay (monthly, today's â‚¬)".
 - **Pension hint (v2.98, 13 Nov 2026):** the "Pension = % of today's salary" hint follows the
-  typed % and shows the salary used and the monthly pension in today's € and the start age
+  typed % and shows the salary used and the monthly pension in today's â‚¬ and the start age
   (it was a fixed "60 %" text). It warns when no salary is found (BASE missing this month).
 - **FIRE in the background, 10000 runs (v2.97, 13 Nov 2026):** the FIRE maths runs in a Web
   Worker built from the pure functions (`fireWorker()`: fireRng, fireZ, fireInvN, fireReturns,
@@ -740,7 +740,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
 - **FIRE bands only (v2.94, 13 Nov 2026):** the FIRE chart always shows the 50 / 75 / 95 % bands;
   the per-scenario lines and the Bands pill are gone (faster). `fireStats` now also returns
   q025 / q125 / q875 / q975, used by the chart and by the hover label, which reads
-  "P50 x · 50% a–b · 75% c–d · 95% e–f". A picked scenario still draws as one gold line.
+  "P50 x Â· 50% aâ€“b Â· 75% câ€“d Â· 95% eâ€“f". A picked scenario still draws as one gold line.
   The dotted white line = one run at the average return every year (not P50; it sits higher
   because ups and downs lower the median growth).
 - **FIRE 1000 scenarios (v2.93, 13 Nov 2026):** 5000 was too slow; FIRE_DEF.n is now 1000.
@@ -761,12 +761,12 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   Since v3.83 a **Month** dropdown next to it picks one whole month (see v3.83).
 - **FIRE pill (v2.89, 13 Nov 2026):** the line is now a **FIRE** on/off pill next to R12M on
   Trends (`#cfFire`, `cfFire`), off by default, kept on the device (localStorage fs2-cf-fire-v1).
-- **Laptop Plan tools behind ⚙ (v2.87, 13 Nov 2026):** the laptop Plan toolbar now shows only the
-  Saved note, the Δ savings chip (when on) and the small ⚙. Every tool (Δ month / Δ year, Δ start
+- **Laptop Plan tools behind âš™ (v2.87, 13 Nov 2026):** the laptop Plan toolbar now shows only the
+  Saved note, the Î” savings chip (when on) and the small âš™. Every tool (Î” month / Î” year, Î” start
   from archive, Highlight changes, actual, Expand / Collapse all, Show all months, Undo) and the
   settings (savings targets, forecast / vests) are in the same Options panel as the phone
-  (`planOptsHtml`), opened as a box at the top right (`.popts.dsk`). The old pills, "⚙ Settings"
-  and "⋯" buttons and the settings block under the table are gone.
+  (`planOptsHtml`), opened as a box at the top right (`.popts.dsk`). The old pills, "âš™ Settings"
+  and "â‹¯" buttons and the settings block under the table are gone.
 - **Plan row fills (v2.86, 13 Nov 2026):** groups, labels and details have three clearly
   different neutral fills (group #24324f, label #141c2e, detail #070b13; year columns a bit lighter).
   Still no per-category colours.
@@ -774,7 +774,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   with 8px right padding, and the Plan table's scroll bar is hidden, so it no longer covers the numbers.
 - **Plan taps (v2.84, 13 Nov 2026):** a tap anywhere on a group or label name cell (not only the
   small arrow) opens / closes it; + and other buttons in the cell keep their own action. The phone
-  Options button is now a small icon-only ⚙ (12px, aria-label "Options").
+  Options button is now a small icon-only âš™ (12px, aria-label "Options").
 - **Chart dates reset (v2.83, 12 Nov 2026):** the saved chart range moved to localStorage
   fs2-nwrange-v2, so dates picked before (e.g. on the phone) are dropped once and every device
   opens on the new default.
@@ -782,7 +782,7 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   to Dec of NEXT year (forecast months included; v2.81 stopped at Dec of this year). The dates panel still
   sets any other range, and Reset goes back to this default.
 - **Plan settings button (v2.80, 12 Nov 2026):** on the laptop the Savings targets and Forecast
-  settings (stock vests) boxes no longer sit under the Plan table all the time. A '⚙ Settings'
+  settings (stock vests) boxes no longer sit under the Plan table all the time. A 'âš™ Settings'
   button in the tools row shows or hides them (closed by default, saved per device in
   localStorage fs2-plan-set-v1), like the phone's Options sheet.
 - **No drag hint (v2.78-v2.79, 12 Nov 2026):** the idle 'drag the line' hint is gone. v2.78 added
@@ -793,12 +793,12 @@ It does **not** touch the Google Sheet: the plan lives **only in this browser**
   the scrubber). The Net worth / Money put in legend is gone. Plan on the phone: every body
   row is the same height (46px) and long names stop at 2 lines.
 - **Capgain by month (v2.76, 11 Nov 2026):** the tax on gains (CAPGAIN / ApprecTaxes) was
-  one row in Jan 2018 (~-33K), so the early net worth looked negative. Data → "Spread
+  one row in Jan 2018 (~-33K), so the early net worth looked negative. Data â†’ "Spread
   Capgain by month" writes one row per month (ids `cg`+YYYYMM): minus the change in
-  26% × the positive gains (balance − money put in) of every VARIABLE holding at that
+  26% Ã— the positive gains (balance âˆ’ money put in) of every VARIABLE holding at that
   month end. This month uses the live tax, so today's total stays the same. Order: Archive
-  file downloaded → old rows + date saved in `settings.capgainUndoj` (and localStorage
-  `fs2-capgain-undo-v1`) → new rows written → old rows deleted. "Spread again" re-runs up
+  file downloaded â†’ old rows + date saved in `settings.capgainUndoj` (and localStorage
+  `fs2-capgain-undo-v1`) â†’ new rows written â†’ old rows deleted. "Spread again" re-runs up
   to today (same ids). "Undo: back to one row" deletes every `cg` row and writes the
   original row(s) back unchanged. The live Capgain overlay on Net Worth is unchanged.
 
@@ -831,14 +831,14 @@ DETAIL / ACCOUNT / TRENDS / FIELD OCCURRENCES blocks).
     like elsewhere); the matching preset lights up.
   - **Type:** `Income | Expenses | Taxes | Transfer | Apprec.`, default the cash-flow three.
   - **Search** = words as chips. Typing filters live (200 ms pause); Enter or comma turns the
-    typed words into chips, each with an `×`; Backspace in the empty box removes the last chip.
+    typed words into chips, each with an `Ã—`; Backspace in the empty box removes the last chip.
     While typing, up to 8 **suggestions** (labels, details, accounts containing the text,
     matching start first, then most used, the match highlighted) drop down; tap one (or arrow
     keys + Enter) to add it as one chip. Since v3.96 the **AND | OR** pills pick the rule: AND = every chip must appear; OR = any chip is enough. Since v3.97 a chip matches a whole word only; text still being typed matches anywhere. With AND, every chip must appear (substring, any case) in the
     row's account, label, detail, type, group or category 2.
   - **Pickers** (added 10 Oct 2026, replaced the typed `%` / `!` / comma syntax): one button per
     field, **Label, Detail, Account, Group, Category 2**, showing `Any`, the picked value,
-    `HOLIDAYS +2`, or `Not T` (red). Green when set, an `×` clears it. A tap opens the picker:
+    `HOLIDAYS +2`, or `Not T` (red). Green when set, an `Ã—` clears it. A tap opens the picker:
     a popover under the button on desktop, a bottom sheet over a dimmed page on a phone. Inside:
     `Only | Except`, `Clear`, a `Find` box, then every value still reachable under the OTHER
     filters, biggest `|sum|` first (picked ones on top) with a hint (a label's group, a detail's
@@ -848,13 +848,13 @@ DETAIL / ACCOUNT / TRENDS / FIELD OCCURRENCES blocks).
     value with nothing left under the other filters stays listed, greyed, so it can be unticked.
     Groups and category 2 read as words (`Needs`, `Work income`, `Non-food`); details keep the
     sheet's spelling.
-  - **Amount:** `All | Out | In` (negative / positive values), Min € and Max € on the
+  - **Amount:** `All | Out | In` (negative / positive values), Min â‚¬ and Max â‚¬ on the
     **absolute** amount (`1.000`, `1000`, `12,5` and `1k` all work; a box that does not parse
-    turns red and is ignored), and quick minimums `≥100 | ≥500 | ≥1K` (tap again to clear).
-    Out + ≥500 = every transaction of -500 or less.
+    turns red and is ignored), and quick minimums `â‰¥100 | â‰¥500 | â‰¥1K` (tap again to clear).
+    Out + â‰¥500 = every transaction of -500 or less.
   - **Reset** clears every criterion and the drill trail (types back to the cash-flow three),
     keeping the view and the sorts.
-- **Cards:** Sum (sub-line `in X · out Y` when both signs are present, else the date range),
+- **Cards:** Sum (sub-line `in X Â· out Y` when both signs are present, else the date range),
   Transactions (count, with the number of labels and details), Average (per transaction)
   and Per month (sum / calendar months of the date window, clamped to the data).
 - **Views** (pills with their row counts; on a phone "Transactions" reads "Tx"):
@@ -871,8 +871,8 @@ DETAIL / ACCOUNT / TRENDS / FIELD OCCURRENCES blocks).
 - **Drill-down:** a row click (or Enter) adds its value as a criterion and opens the next
   view: **Months -> Labels -> Details -> Transactions**, **Accounts -> Labels**. A level whose
   field is already pinned to one exact value is skipped (Label HOLIDAYS set: a month opens its
-  Details). The previous query goes on a back stack: a `‹ Back` pill and a crumb trail
-  (`Months › Nov 2025 › HOLIDAYS › Weekend`, any crumb jumps back there), and Esc steps back
+  Details). The previous query goes on a back stack: a `â€¹ Back` pill and a crumb trail
+  (`Months â€º Nov 2025 â€º HOLIDAYS â€º Weekend`, any crumb jumps back there), and Esc steps back
   (not while typing in a field; with a picker open, Esc closes it first). A drill sets the
   matching picker, so its button shows the value. The criteria, view and sorts are kept in
   localStorage (`finance-sankey-query-v2`: `words`, `f[field] = {sel, not}`, `sign`, `min`,
@@ -884,7 +884,7 @@ DETAIL / ACCOUNT / TRENDS / FIELD OCCURRENCES blocks).
   iOS does not zoom on focus, the date pickers and Min / Max share the width, the quick
   minimums fill a row, pickers open as a bottom sheet with larger rows (the Find box is not
   auto-focused, so the keyboard does not cover the list), Count / Avg move under the name
-  (`12 tx · avg -40 · Wants`), and the transactions show `Detail · Account` under the label.
+  (`12 tx Â· avg -40 Â· Wants`), and the transactions show `Detail Â· Account` under the label.
 - Reconciled 10 Oct 2026 against a Python reference built straight from the sheet CSV:
   8.121 cash-flow transactions, sum 366.711; top expense month Nov 2025 (-5.764), top income
   month Nov 2024 (32.669).
@@ -915,7 +915,7 @@ A monthly line chart, the **Years Paid** page. Added 9 Oct 2026.
   group in Sankey `ORDER` (Needs, Wants, Liberality, Taxes) and Stable_Order inside a
   group. A group checkbox flags / unflags all its labels (indeterminate when mixed);
   `Select all` / `Select none` act on every label. A note on top shows `Counted X of Y
-  · T12M <period>`, and the pill reads e.g. `Expenses 16/17` while some are off. Flags
+  Â· T12M <period>`, and the pill reads e.g. `Expenses 16/17` while some are off. Flags
   are kept in localStorage (`finance-sankey-ylp-off-v1`, the list of labels NOT
   counted), so they survive a reload. All labels count by default.
 - **Exclusions:** an entry excluded from metrics in the Sankey (label or macro group)
@@ -931,7 +931,7 @@ A monthly line chart, the **Years Paid** page. Added 9 Oct 2026.
   when flags are off. No legend.
 - **Background series (added 10 Oct 2026):** behind the years line, shapes only (the
   values are in the tooltip, there is no second axis):
-  - **Net worth** (blue `YLP_NW` area + thin line), on a € scale whose zero sits on the
+  - **Net worth** (blue `YLP_NW` area + thin line), on a â‚¬ scale whose zero sits on the
     years zero line and sized so the whole series fits (`kNw` = the larger of max net
     worth / top of the axis and min net worth / bottom of the axis). Since years =
     net worth / expenses, both cross zero in the same month.
@@ -966,16 +966,16 @@ A diverging change chart in table form, the **Compare** page, with a waterfall o
 - **Rows:** totals on top (Income, Expenses, Savings, Safe savings; the savings rows
   carry `A% vs B%` of income / of safe income as a sub-line), then the Sankey groups in
   `ORDER` (Work income, Non-work income, Needs, Wants, Liberality, Taxes, ...),
-  **collapsed by default**. Tap a group for its labels, tap a label marked ▸ for its
+  **collapsed by default**. Tap a group for its labels, tap a label marked â–¸ for its
   DETAIL sub-categories (only labels with more than one). Expand all / Collapse all
   above the table. Rows zero in both periods are hidden. Leaf names are shown as in the
   Sankey (upper case).
-- **Columns:** change bar (right = went up, left = went down), Δ = A - B, % change vs B
+- **Columns:** change bar (right = went up, left = went down), Î” = A - B, % change vs B
   (`new` when B is zero, `>999%` above that), then the A and B values with a short period
-  header (`Oct 25–Sep 26`, `Jan–Sep 26`, `2025`, `Sep 26`). **Colour = good or bad for
+  header (`Oct 25â€“Sep 26`, `Janâ€“Sep 26`, `2025`, `Sep 26`). **Colour = good or bad for
   savings**, not direction: income / savings up and spend down are green, the opposite
   red. Totals have their own bar scale; groups, labels and details share one.
-- **Sort:** the `By Δ` pill (on by default) orders labels and details inside each group
+- **Sort:** the `By Î”` pill (on by default) orders labels and details inside each group
   by the size of the change; off = Stable_Order (same as the Sankey).
 - **Toggles:** independent of the range bar. `Avg/m` divides each period by **its own**
   month count (months with data), so periods of different length compare (headers then
@@ -995,10 +995,10 @@ A diverging change chart in table form, the **Compare** page, with a waterfall o
   opposite = step down, red) -> **Savings A** (blue). Dashed lines join the steps.
   - **Drill down:** tap a group step (blue label) for its labels (group B -> label
     changes -> group A, green / red = good / bad for savings as in the table); tap a
-    label that has DETAIL sub-categories for those. A breadcrumb (`SAVINGS › WANTS ›
+    label that has DETAIL sub-categories for those. A breadcrumb (`SAVINGS â€º WANTS â€º
     HOLIDAYS`) goes back up. Drilling also opens the same rows in the table. Keyboard:
     steps are focusable, Enter / Space drills. Hover shows `A vs B -> effect`.
-  - Follows the period picks, `By Δ` (on: steps by size of change; off: Sankey order),
+  - Follows the period picks, `By Î”` (on: steps by size of change; off: Sankey order),
     Avg/m, K and exclusions (excluded entries are left out, like the totals). Zero
     steps are hidden; past 12 steps the rest fold into `Other (n)`; if DETAIL does not
     add up to its label, an `Unsplit` step closes the gap.
@@ -1027,10 +1027,10 @@ year is labelled `YTD` under its year; any other part year shows its month count
     (on 17 Oct 2026: 1 Jan - 17 Oct 2025). Its savings-rate points are hollow and **not
     joined** to the lines; a click drills into last year.
   - **Month view of the current year** (when the current month is on screen): last month
-    from the 1st to today's day, capped at its length, `Sep` / `1–17` next to `Oct` / `MTD`
+    from the 1st to today's day, capped at its length, `Sep` / `1â€“17` next to `Oct` / `MTD`
     (on 31 Mar the February bar is 1-28). No rate point (same rule as MTD) and no click,
     since the Month detail shows whole months; hover / tap shows the tooltip.
-  - Tooltip heads `2025 YTD (1 Jan–17 Oct, last year)` / `Sep 2026 1–17 (last month,
+  - Tooltip heads `2025 YTD (1 Janâ€“17 Oct, last year)` / `Sep 2026 1â€“17 (last month,
     same days)`. Follows the picker (series mode), exclusions, Avg/m (divided by its own
     months) and K. A past year's month view has no comparison bar.
   - **Data:** the sheet totals (`DATA`) are monthly, so the window is summed from the
@@ -1069,7 +1069,7 @@ year is labelled `YTD` under its year; any other part year shows its month count
   only redraws when data, exclusions, Avg/m, K or the width changed (signature
   check), so dragging the range bar does not rebuild it.
 - **Drill-down picker (`#cfpath`, a row under the chart title, 17 Oct 2026):** replaces
-  the old single 117-entry select. One short select per level, `›` between them, and
+  the old single 117-entry select. One short select per level, `â€º` between them, and
   each level lists only the children of the level above:
   1. **Category** (`#cfSel1`, 12 entries): `Overview` (the stacks + savings % lines),
      then Income (Total income, Safe income, Work income, Non-work income), Savings
@@ -1082,7 +1082,7 @@ year is labelled `YTD` under its year; any other part year shows its month count
      when opened. Once a detail is picked it turns green and its first entry becomes
      `All housing` to step back. Income leaves never have a level 3.
   Any entry other than Overview plots one bar per year, and **the savings % lines
-  disappear**. Changing a higher level drops the levels below it (Needs › HOUSING › Rent,
+  disappear**. Changing a higher level drops the levels below it (Needs â€º HOUSING â€º Rent,
   then Wants on level 1 = all wants). Picked levels turn green. Labels and details use the
   Stable_Order rank. On phones the path stays on one row (the selects shrink, the open list
   still shows full names). Avg/m and K apply; the tooltip shows the value and its share of
@@ -1112,7 +1112,7 @@ year is labelled `YTD` under its year; any other part year shows its month count
   The savings % lines become monthly rates: their scale stops at -100% so one bad
   month does not flatten the band, and the in-progress month gets no point (its
   rate is noise early in the month; the tooltip still shows it). A green
-  `‹ YYYY` pill left of R12M (or Esc) goes back to the years; turning R12M on
+  `â€¹ YYYY` pill left of R12M (or Esc) goes back to the years; turning R12M on
   leaves the drill. The year tooltip ends with a muted "Click for months" hint.
   Code: `cfDrill` state; `cashFlowByYear()` and `cfSeriesByYear()` take a `bucket`
   that may return `null` to skip a row (`mi=> year(mi)===Y ? mi : null`).
@@ -1126,7 +1126,7 @@ year is labelled `YTD` under its year; any other part year shows its month count
   - **A table** of every income group and expense group (Needs, Wants, Liberality, Taxes)
     with their labels, **biggest first**: value, a bar (one shared scale, the biggest
     non-excluded label is full width), and the **share of that month's income**. A label
-    that has a `DETAIL` breakdown opens its sub-categories on tap (▸), shown as indented
+    that has a `DETAIL` breakdown opens its sub-categories on tap (â–¸), shown as indented
     muted rows (same drill-down pattern as the net-worth table), biggest first with their
     own bar and share; a group header collapses its labels. Expenses are separated from
     income by a heavier rule. A label is drillable when its DETAIL breakdown **adds
@@ -1136,8 +1136,8 @@ year is labelled `YTD` under its year; any other part year shows its month count
     drillable, but a single named one is (Holidays -> Weekend in Sep, -> Argentina-Jan27
     in Oct), which is why Holidays now expands every month, not only when there are two or
     more trips. `renderMd()` then shows the arrow for `l.details.length > 0`.
-  - **Navigation:** `‹` / `›` (or the ← / → arrow keys) step month by month, clamped to
-    the data; the chart behind follows the year. **`Cash Flow ›`** opens that month in the
+  - **Navigation:** `â€¹` / `â€º` (or the â† / â†’ arrow keys) step month by month, clamped to
+    the data; the chart behind follows the year. **`Cash Flow â€º`** opens that month in the
     Cash Flow Sankey (sets Month mode + the range window, switches to the Cash Flow page).
     Closes with Close, Esc, a click outside (except on the Avg/m / K pills), or a page
     switch. The entry picked in the chart's drill-down path is highlighted (gold); if it was a
@@ -1205,12 +1205,12 @@ too, with tighter type (9px labels, 14.5px values).
 anywhere on it; touch / pen: tap or drag horizontally (`touch-action:pan-y`, so a
 vertical swipe still scrolls the page). It snaps to the nearest month, draws a
 guide line and a dot on the curve, and the middle of the label row shows
-`Mon YYYY · value` (otherwise a muted "drag the line" hint). Leaving with the mouse
+`Mon YYYY Â· value` (otherwise a muted "drag the line" hint). Leaving with the mouse
 clears it. Values match the sheet's MONTHLYVIEW "NET WORTH (END OF MONTH)" row
-(e.g. Jan 2018 −31.338).
+(e.g. Jan 2018 âˆ’31.338).
 
 **Investment gains strip:** a second row inside the hero card with three chips,
-**This month / This year / All time**, each with € gain and %. Read (read-only) from
+**This month / This year / All time**, each with â‚¬ gain and %. Read (read-only) from
 the NETWORTH totals row (the row whose column A is `VARIABILITY`): H/I month, K/L
 year, N/O all time, i.e. the sum of the per-holding deltas the sheet computes with
 `GOOGLEFINANCE`. Fetched in the same `loadLive()` call (`NETWORTH!A11:O80`), stored
@@ -1230,25 +1230,25 @@ favicons, so after a change hard-refresh or unpin/re-pin the tab.
 ## What it shows
 
 ### Sankey (money flow)
-`income sources → Work / Non-work income → Total income → Expenses / Savings →
-Needs / Wants / Liberality / Taxes → category`.
+`income sources â†’ Work / Non-work income â†’ Total income â†’ Expenses / Savings â†’
+Needs / Wants / Liberality / Taxes â†’ category`.
 - **Total income** is the central node (all income converges here). It then
   splits into a single merged **Expenses** node and **Savings** (the residual =
-  income − expenses − taxes). Expenses then splits into the macro groups, which
+  income âˆ’ expenses âˆ’ taxes). Expenses then splits into the macro groups, which
   split into their leaf categories.
 - **Mid nodes carry their monetary value** (Total income, Expenses, Savings and
-  each macro group show the € amount, plus % of income where relevant).
+  each macro group show the â‚¬ amount, plus % of income where relevant).
 - **True-scale sizing, per comparison mode:** node/flow thickness uses a
-  **fixed € → pixels scale**, so the whole diagram grows or shrinks with the
+  **fixed â‚¬ â†’ pixels scale**, so the whole diagram grows or shrinks with the
   absolute size of the selected period. The scale reference now adapts to the
   **Quick-set comparison mode** so the diagram is **consistent within a mode but
   readable across modes** (a single month no longer renders against a full-history
   reference and vice versa):
-  - **Trailing 12 months** → largest total income of any complete 12-consecutive-
+  - **Trailing 12 months** â†’ largest total income of any complete 12-consecutive-
     month window (falls back to the sum of all months when fewer than 12 exist).
-  - **Single month** → largest single-month income.
-  - **Full year** → largest calendar-year total income.
-  - **All time** → total income over the full history.
+  - **Single month** â†’ largest single-month income.
+  - **Full year** â†’ largest calendar-year total income.
+  - **All time** â†’ total income over the full history.
   Within a mode the reference is fixed, so shifting or resizing the window keeps
   euro-to-pixel sizing identical (two same-type windows are directly comparable);
   switching mode recomputes it. The **per month (avg)** toggle divides the active
@@ -1270,10 +1270,10 @@ Needs / Wants / Liberality / Taxes → category`.
   mid-node labels are clipped to the gap between two layers, the gutters were
   widened (152 / 200), and the minimum slot per node went from 22 to 27 so two
   adjacent labels always clear each other, including at the larger mobile font.
-- **Click any entry → detail panel.** Clicking or tapping a node (income leaf,
+- **Click any entry â†’ detail panel.** Clicking or tapping a node (income leaf,
   income group, expense macro group, expense leaf, or the Total income / Expenses /
   Savings hubs) opens one overlay with:
-  - **Breakdown:** a **nested Sankey** of what that entry is made of — an expense
+  - **Breakdown:** a **nested Sankey** of what that entry is made of â€” an expense
     category breaks into its `DETAIL` sub-categories, a macro group or a hub breaks
     into its leaves. Rows are clickable, so you can keep drilling; a breadcrumb
     walks back up.
@@ -1288,9 +1288,9 @@ Needs / Wants / Liberality / Taxes → category`.
     activity still get a zero bar, so the axis stays continuous. Labels are
     horizontal (not slanted) and bars are wider, since there are only a handful.
     With **per month (avg)** ticked, each year shows its own per-month average
-    (year total ÷ months of that year present in the data), which keeps the
+    (year total Ã· months of that year present in the data), which keeps the
     current, part-complete year comparable to the closed ones. Subtitle reads
-    `<total> · <first year> — <last year> · all time`.
+    `<total> Â· <first year> â€” <last year> Â· all time`.
   - **Exclude from metrics / Include in metrics:** the only way to take an entry out
     of the numbers, so a tap on the diagram no longer silently changes the totals.
   The panel follows the top period selector (window, mode, per-month toggle) without
@@ -1300,14 +1300,14 @@ Needs / Wants / Liberality / Taxes → category`.
 - **Interactive exclusion:** excluded entries render greyed and de-emphasized
   (reduced opacity, grayscale) as still-tappable stubs, and are out of node/flow
   sizing and the totals. Exclusion is kept by category identity, so it **survives
-  period changes**. A **"N excluded · Include all"** pill appears in the controls row
+  period changes**. A **"N excluded Â· Include all"** pill appears in the controls row
   whenever something is excluded, so exclusions are always visible and reversible in
   one tap. Nothing excluded = everything counted.
 - **Selection-aware totals & savings %:** the Income / Expenses / Savings cards
   and the **savings percentage** recompute from the current selection. Savings % =
-  (selected income − selected expenses) ÷ selected income × 100, to one decimal
+  (selected income âˆ’ selected expenses) Ã· selected income Ã— 100, to one decimal
   (negative allowed); when selected income is zero (e.g. all income deselected) it
-  shows a `—` placeholder instead of dividing. Helper: `savingsPercentage()`.
+  shows a `â€”` placeholder instead of dividing. Helper: `savingsPercentage()`.
 - **No per-name chart glyphs.** The small bar-chart icons that used to sit next to
   every label are gone; the monthly trend moved into the detail panel above. Trend
   series come from `monthlySeries(kind, category, miF, miT, DATA, DETAIL)` for
@@ -1319,7 +1319,7 @@ Needs / Wants / Liberality / Taxes → category`.
   through one shared `renderTrend(p, bars, opts)` that takes
   `[{label, value}]` plus `{rotate, maxBarW}`.
 - **Hover an expense category** (desktop) for a quick floating preview of its detail
-  breakdown, each detail with its % of the category. It is a preview only — click to
+  breakdown, each detail with its % of the category. It is a preview only â€” click to
   get the full panel.
 - Totals cards on top: **Income, Expenses, Savings, Safe savings**, each with its %
   of income. **Safe savings** = safe income (Base + TFR + Food tickets, `CF_SAFE`)
@@ -1332,11 +1332,11 @@ Needs / Wants / Liberality / Taxes → category`.
 - The page shows the **title only** (descriptive subtitles removed from the
   header and from the section titles: no "tap a category" or "income, expenses and
   savings" hints).
-- **Mobile:** on narrow screens (≤680px) the whole page adapts, not just the
+- **Mobile:** on narrow screens (â‰¤680px) the whole page adapts, not just the
   Sankey. The Sankey still renders at a fixed wider width (min 720px) inside its
   own horizontally scrollable frame (with a "swipe sideways" hint) so labels stay
-  ≥12px and legible, but in addition: the period controls stack full-width with
-  ≥44px tap targets, the range-bar handles get an enlarged ~48px invisible touch
+  â‰¥12px and legible, but in addition: the period controls stack full-width with
+  â‰¥44px tap targets, the range-bar handles get an enlarged ~48px invisible touch
   area and respond to touch dragging, the two headline cards stay side by side but
   tighten up, and the assets table fits the screen in two columns (font floored at
   12px) so the page body never scrolls sideways. Tapping a node opens the detail
@@ -1386,7 +1386,7 @@ Needs / Wants / Liberality / Taxes → category`.
   to at least the 12th month of data, so the window never shrinks at the start. The
   on-screen usage instructions under the bar were removed.
   - **Drag fix (landscape / touch):** `touch-action` is not inherited, so the
-    handles and the middle band now set `touch-action:none` themselves — without it
+    handles and the middle band now set `touch-action:none` themselves â€” without it
     the browser claimed a horizontal drag as a pan gesture and the bar did not move.
     The drag also takes a **pointer capture** on the pressed element (so moves keep
     arriving once the finger leaves the 26px band), handles `pointercancel`, keeps
@@ -1409,10 +1409,10 @@ Needs / Wants / Liberality / Taxes → category`.
   in some locales) and a **comma for the K decimal** (`15,3K`).
 
 ### Assets & liabilities table
-One row per **holding**, keyed by `VARIABLE` × `ASSETCLASSDETAILS` × `ACCOUNT` ×
-`CATEGORY3`, showing only the **current balance** — the cumulative of *every*
+One row per **holding**, keyed by `VARIABLE` Ã— `ASSETCLASSDETAILS` Ã— `ACCOUNT` Ã—
+`CATEGORY3`, showing only the **current balance** â€” the cumulative of *every*
 transaction up to the latest month (includes appreciation, transfers and
-liabilities, not just cash flow). The old Δ Month / Δ Year / Δ Overall columns and
+liabilities, not just cash flow). The old Î” Month / Î” Year / Î” Overall columns and
 their calculations were removed (they were unreliable); the table is a clean
 value-only view.
 
@@ -1434,7 +1434,7 @@ value-only view.
   not collapse everything.
 - **CREDITS / DEBTS drill-down by DETAIL.** Only the `CREDITS` and `DEBTS` accounts
   (`DETAIL_ACCTS`) carry per-`DETAIL` flows (`h.det`, built in `aggregate()`). Their
-  account row has a ▸ and is tappable (click / Enter / Space): it opens one muted
+  account row has a â–¸ and is tappable (click / Enter / Space): it opens one muted
   line per DETAIL with its current balance, largest first, zero balances hidden
   (e.g. Andrew 3.000, HousingDeposit 2.265, Andrew_Phone 147; Debts: IJPACapGain
   (394), Argentina-Jan27 (311), Presents (200)). DETAIL names keep the sheet's
@@ -1443,7 +1443,7 @@ value-only view.
 - **Expand all / Collapse all.** Two small buttons above the table open or close
   every category in one click (each is disabled when it would do nothing).
 - **Ordering:** categories by absolute subtotal (largest positions first), accounts
-  inside a category by value (high → low).
+  inside a category by value (high â†’ low).
 - The `VARIABLE` (variability) grouping level was removed from the table; it is
   still part of the holding key used to compute balances.
 
@@ -1470,12 +1470,12 @@ export, the same access the DB load uses; the app never writes to the sheet):
 - **`LIST!V2:Y60`** = KEY | BROKER | ETF | **shares held**.
 - **`NETWORTH!A11:O80`** = the sheet's own net worth table (row 11 = totals, used for
   the investment gains strip); column F is
-  shares × `GOOGLEFINANCE` price, so **price per share = F / shares**.
+  shares Ã— `GOOGLEFINANCE` price, so **price per share = F / shares**.
 - Each ETF holding whose `ACCOUNT|ASSETCLASSDETAILS` matches a `BROKER|ETF` with
-  shares > 0 is valued at **shares × live price**. The **CAPGAIN** liability (tax on
+  shares > 0 is valued at **shares Ã— live price**. The **CAPGAIN** liability (tax on
   unrealised gains) takes its live NETWORTH value too, since it moves with prices.
-- Live rows show a green **LIVE** tag and `shares × price` on the sub-line (e.g.
-  `LIVE · Vwce · 1.091 × 170,80`); the hero card's sub-line is just `LIVE HH:MM`
+- Live rows show a green **LIVE** tag and `shares Ã— price` on the sub-line (e.g.
+  `LIVE Â· Vwce Â· 1.091 Ã— 170,80`); the hero card's sub-line is just `LIVE HH:MM`
   (no "ETF prices" text, no 12-month change), and
   the sparkline's last point becomes the live net worth.
 - Runs in parallel with the DB load, then on the auto refresh schedule (see
@@ -1484,7 +1484,7 @@ export, the same access the DB load uses; the app never writes to the sheet):
 - Freshness is whatever Google last computed for `GOOGLEFINANCE` (usually up to
   ~20 min delayed). A LIST entry with no matching NETWORTH row (e.g. `DIRECTA|AMZN`,
   not yet in DB/NETWORTH) has no price and is ignored.
-- Reconciled Oct 2026: app total vs `NETWORTH!F11` differed by ~1 € (rounding of
+- Reconciled Oct 2026: app total vs `NETWORTH!F11` differed by ~1 â‚¬ (rounding of
   DB rows). Since the slim query (sums of raw values, 9 Oct 2026) it matches to the
   euro (464.332 on both).
 
@@ -1499,7 +1499,7 @@ old 440-850 ms, now ~40 ms (Net Worth), ~120 ms (Cash Flow), ~175 ms (Savings).
    The app asks gviz for the 11 columns it uses, grouped, with `sum(VALUE)` per group:
    ~6K rows, 0,57 MB (36 KB gzipped instead of 141 KB). Same results; sums now use the
    raw values instead of the rounded display values of the full export, so a few
-   totals move by 1 € (net worth now equals the sheet). Columns are addressed by
+   totals move by 1 â‚¬ (net worth now equals the sheet). Columns are addressed by
    letter (`SLIM_DEFAULT`: A, B, H, I, J, K, L, N, P, R, T), so every answer is checked
    (`slimOk()`: every needed header present, VALUE last, plain numbers). If it fails
    (columns moved, error page) the full export is read instead, and `learnCols()`
@@ -1644,7 +1644,7 @@ The file remains a single self-contained HTML page with no build step and no
 external dependencies.
 
 ## Data source requirements
-The Google Sheet must be shared as **“Anyone with the link → Viewer”** and have a
+The Google Sheet must be shared as **â€œAnyone with the link â†’ Viewerâ€** and have a
 tab named **`DB`**. Columns used (extra columns are ignored):
 `YEAR, MONTH, VALUE, LABEL, DETAIL, ASSETCLASSDETAILS, TYPE, CATEGORY1` for the
 cash-flow Sankey, plus `ACCOUNT, VARIABLE, CATEGORY3` for the net-worth table.
@@ -1653,11 +1653,11 @@ inserted or moved, the first load after it falls back to the full export and
 re-learns the letters by header name, so nothing needs editing.
 
 Row handling:
-- `TYPE=INCOME` → source = `DETAIL`, grouped by `CATEGORY1`
+- `TYPE=INCOME` â†’ source = `DETAIL`, grouped by `CATEGORY1`
   (`WORKINCOME` / `NONWORKINCOME`).
-- `TYPE=EXPENSES` → category = `LABEL`, grouped by `CATEGORY1`
+- `TYPE=EXPENSES` â†’ category = `LABEL`, grouped by `CATEGORY1`
   (`NEEDS` / `WANTS` / `LIBERALITY`).
-- `TYPE=TAXES` → grouped as `Taxes`; `DETAIL=ApprecTaxes` is excluded from cash
+- `TYPE=TAXES` â†’ grouped as `Taxes`; `DETAIL=ApprecTaxes` is excluded from cash
   flow (it pairs with the excluded appreciation).
 - `TYPE=TRANSFER` / `TYPE=APPRECIATION` are excluded from the cash-flow Sankey,
   but **all rows** (every type) count toward the net-worth balances.
@@ -1681,9 +1681,9 @@ The `test/` folder holds a Node (vitest) / fast-check harness for the pure helpe
 the fingerprint helpers `maskLive`, `dbFp`, `sameFp` (18 Oct 2026),
 the Oct 2026 chart helpers and the Query helpers `txURL`, `txOk`, `parseTx`,
 `qNum`, `qAmountFn`, `queryRows`, `queryGroup`, `querySort`, `querySortTx`). Note: `data-path-smoke` still expects the v1 raw-CSV
-cache and a single fetch URL, so it predates the snapshot cache. It is **never referenced by `index.html`** — the page stays a
+cache and a single fetch URL, so it predates the snapshot cache. It is **never referenced by `index.html`** â€” the page stays a
 single self-contained file. A tiny guarded export shim at the end of the inline
-script (`if (typeof module !== 'undefined' && module.exports) { … }`) exposes those
+script (`if (typeof module !== 'undefined' && module.exports) { â€¦ }`) exposes those
 helpers to Node and is completely inert in the browser. Running the suite needs
 Node (`cd test && npm install && npm test`).
 
@@ -1701,5 +1701,5 @@ in the spec.
 
 ## Local variant
 The sibling folder `Personal Finance/` also has an offline builder
-(`build_sankey.py` → `sankey.html`) that embeds a snapshot of `FullDB.xlsx`
+(`build_sankey.py` â†’ `sankey.html`) that embeds a snapshot of `FullDB.xlsx`
 instead of reading the live sheet.
