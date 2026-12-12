@@ -121,7 +121,12 @@
   .txdlg button.del{color:#e58a8a; margin-left:auto;}
   .txdlg button:disabled{opacity:.45; cursor:default;}
   .txdlg .txnw{margin-top:9px; color:var(--muted); font-size:12px;}
-  .txdlg .txmsg{color:var(--muted); font-size:12px; flex:1 1 100%; min-height:1.2em;}
+  .txpick{position:fixed; z-index:5; background:#0b0f18; border:1px solid var(--grid); border-radius:9px; box-shadow:0 10px 30px rgba(0,0,0,.6);
+        overflow-y:auto; padding:3px; box-sizing:border-box; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;}
+.txpick[hidden]{display:none;}
+.txdlg .txpick button{display:block; width:100%; text-align:left; border:0; border-radius:6px; background:none; padding:10px 9px; font-size:14px; color:var(--ink);}
+.txdlg .txpick button.on{background:#1b3a2b; color:#d6f2e2;}
+.txdlg .txmsg{color:var(--muted); font-size:12px; flex:1 1 100%; min-height:1.2em;}
   table.q.tx tr.er{cursor:pointer;}
   /* bulk delete (select mode) */
   .qselbar{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 8px;}
@@ -842,6 +847,10 @@
     /* 16px stops iOS zooming into a field on focus */
     .qfilters input{height:36px; font-size:16px;}
     .qfilters .pills{height:34px;}
+    /* presets and Year/Month each fill one row, so nothing runs off the screen */
+    #qPresets, #qYM{flex:1 1 100%; max-width:100%;}
+    #qPresets .pill{flex:1 1 auto; justify-content:center; padding:0 4px;}
+    #qYM select.qyear{flex:1 1 0; min-width:0; text-align:center;}
     .qtokwrap{flex:1 1 100%; max-width:none;}
     .qtok{min-height:38px;}
     .qfilters .qtok input{height:30px;}
@@ -1617,6 +1626,8 @@
         <button type="button" class="pill" data-qp="ytd" title="1 January to today">YTD</button>
         <button type="button" class="pill" data-qp="t12" title="Trailing 12 complete months">T12M</button>
         <button type="button" class="pill" data-qp="ly" title="Last calendar year">Last Y</button>
+      </span>
+      <span class="pills" id="qYM">
         <select class="pill qyear" id="qYear" aria-label="Whole year" title="A whole calendar year (1 Jan - 31 Dec)"><option value="">Year</option></select>
         <select class="pill qyear" id="qMonth" aria-label="Whole month" title="A whole month of the picked year (or of this year)"><option value="">Month</option><option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option></select>
       </span>
@@ -1754,7 +1765,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v3.99';
+const APP_VER='v4.00';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* self-update (1 Nov 2026): GitHub Pages lets phones keep the page up to 10 min, and a home-
    screen app resumed from the background keeps running its old code for hours. That old code
@@ -6189,6 +6200,46 @@ function txMirrorRow(nt, toName, skip, month, toAcd){
   r.o=Math.max(maxO, +nt.o||0)+1;
   return r;
 }
+/* v4.00 (12 Dec 2026): on a phone (no hover) iOS shows a <datalist> only as keyboard hints, so
+   the edit box looked like free text. Each list box now opens its own list on tap: all values,
+   filtered while typing, Detail first narrowed to the Label in the box. Tap = fill the box. */
+function txPickWire(dlg, lists){
+  if(!matchMedia('(hover:none)').matches) return;
+  const byL=new Map();
+  for(const m of FS_MONTHS.values()) for(const id in (m.tx||{})){ const t=m.tx[id]; if(!t.l || !t.dt) continue;
+    const k=norm(t.l); if(!byL.has(k)) byL.set(k, new Set()); byL.get(k).add(String(t.dt)); }
+  const box=document.createElement('div'); box.className='txpick'; box.hidden=true; dlg.appendChild(box);
+  let cur=null;
+  const hide=()=>{ box.hidden=true; cur=null; };
+  const show=inp=>{
+    cur=inp; const k=inp.dataset.list.slice(4), q=norm(inp.value);
+    let src=[...lists[k]];
+    if(k==='dt'){ const s=byL.get(norm(dlg.querySelector('#txf-l').value)); if(s) src=[...s]; }
+    src.sort((a,b)=>a.localeCompare(b));
+    const all=src.filter(v=>norm(v)===q).length ? src : src.filter(v=>!q || norm(v).includes(q));
+    if(!all.length){ hide(); cur=inp; return; }
+    box.innerHTML=all.map(v=>`<button type="button" data-v="${planEsc(v)}"${norm(v)===q?' class="on"':''}>${planEsc(v)}</button>`).join('');
+    const r=inp.getBoundingClientRect(), vh=(window.visualViewport ? visualViewport.height : innerHeight);
+    const below=vh-r.bottom-8, above=r.top-8, up=below<160 && above>below;
+    box.style.left=r.left+'px'; box.style.width=r.width+'px';
+    box.style.maxHeight=Math.max(120, Math.min(260, up ? above : below))+'px';
+    if(up){ box.style.top=''; box.style.bottom=(innerHeight-r.top+4)+'px'; } else { box.style.bottom=''; box.style.top=(r.bottom+4)+'px'; }
+    box.hidden=false; box.scrollTop=0;
+  };
+  dlg.querySelectorAll('input[list]').forEach(inp=>{
+    inp.dataset.list=inp.getAttribute('list'); inp.removeAttribute('list');
+    inp.addEventListener('focus', ()=>show(inp));
+    inp.addEventListener('click', ()=>show(inp));
+    inp.addEventListener('input', ()=>show(inp));
+    inp.addEventListener('blur', ()=>setTimeout(()=>{ if(cur===inp && document.activeElement!==inp) hide(); }, 150));
+  });
+  /* pointerdown keeps the focus in the box, so blur does not close the list before the tap */
+  box.addEventListener('pointerdown', e=>e.preventDefault());
+  box.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b || !cur) return;
+    const inp=cur; inp.value=b.getAttribute('data-v'); hide();
+    inp.dispatchEvent(new Event('input', {bubbles:true})); inp.dispatchEvent(new Event('change', {bubbles:true})); inp.blur(); });
+  dlg.addEventListener('scroll', e=>{ if(e.target!==box) hide(); }, true);
+}
 function qEditOpen(r){
   const old=document.getElementById('txDlg'); if(old) old.remove();
   const hit=qEditFind(r), can=hit && aprOn();
@@ -6213,6 +6264,7 @@ function qEditOpen(r){
     `<div class="txb"><button type="button" class="pri" id="txSave"${can?'':' disabled'}>Save</button><button type="button" id="txClose">Cancel</button>`+
     `<button type="button" class="del" id="txDel"${can?'':' disabled'}>Delete</button><span class="txmsg" id="txMsg" role="status">${planEsc(why)}</span></div>`;
   document.body.appendChild(dlg);
+  txPickWire(dlg, lists);
   const $f=k=>dlg.querySelector('#txf-'+k), msg=s=>{ dlg.querySelector('#txMsg').textContent=s; };
   /* a new label / detail: fill type, group, category 2 from the newest matching row (same
      account first). Only fills the boxes; what is in them when you press Save is saved. */

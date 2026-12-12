@@ -213,6 +213,14 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   only; the month view tags it "Plan", shows its savings % points like any whole month, the tooltip
   says "(plan)", and drops the to-the-day bar next to it). Other pages keep
   the current month real.
+- **Query dates on phone (v4.00, 12 Dec 2026):** the Year and Month menus sit in their own
+  pill group `#qYM`, next to the presets `#qPresets`. On phone (<=680px) each group fills one
+  full row, so the presets and Year | Month never run past the screen edge.
+- **Edit transaction lists on phone (v4.00, 12 Dec 2026):** iOS shows a `<datalist>` only as
+  keyboard hints. On touch (`hover:none`) `txPickWire()` drops the `list` attribute and gives
+  each list box (Account, Label, Detail, Type, Group, Category 2, Asset, Transfer to, Its asset)
+  its own list `.txpick` on tap: all values, filtered while typing; Detail shows only the details
+  of the Label in the box. Tap = fill the box (fires input + change). Laptop keeps the datalist.
 - **Net Worth privacy eye (v3.99, 11 Dec 2026):** a line eye icon next to "Net worth" in the
   hero card blurs ONLY the hero number (`.big.blur`, CSS blur). Tap again to show it. Saved per
   browser in `fs2-nwpriv-v1`. Chart, chips and tables are not touched.
