@@ -213,6 +213,13 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   only; the month view tags it "Plan", shows its savings % points like any whole month, the tooltip
   says "(plan)", and drops the to-the-day bar next to it). Other pages keep
   the current month real.
+- **Net Worth chart Yearly view (v4.03, 20 Dec 2026):** a `Y` button next to `%` and the
+  dates icon switches the chart between months and years (saved per device, key
+  `fs2-nwyear-v1`). Net worth line: one point per year end (Dec), plus the first month of the
+  window, today and the window's last month; forecast and money-put-in lines follow. `%` chart:
+  one point per year; the line is the return on invested at year end, the bars become
+  "Yearly %" = sum of that year's month gains / (value at the year's start + money put in
+  that year); the current year uses the "This year" chip. Dec points are labelled with the year.
 - **Cash Flow Custom period (v4.02, 12 Dec 2026):** the period menu has `Custom`. Dragging ONE
   handle of the range bar (in any mode) switches to Custom and moves only that end (if both
   handles sit on one month, the drag direction picks the end). In Custom the band keeps its
