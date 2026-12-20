@@ -213,6 +213,9 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   only; the month view tags it "Plan", shows its savings % points like any whole month, the tooltip
   says "(plan)", and drops the to-the-day bar next to it). Other pages keep
   the current month real.
+- **Plan width follows open columns (v4.06, 20 Dec 2026):** on the computer the Plan card is
+  `width:fit-content`: 940px when all years are closed, wider as months open, up to the window
+  width (then it scrolls). A ResizeObserver keeps the title bar (Avg/m, K) the same width.
 - **Plan full window on the computer (v4.05, 20 Dec 2026):** on screens wider than 680px the Plan
   title bar and table drop the 940px cap and fill the window width; the table box is as tall as
   the window (100vh - 250px) instead of 74vh. Phone layout unchanged.
