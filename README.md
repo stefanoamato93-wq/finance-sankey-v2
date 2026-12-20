@@ -213,6 +213,9 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   only; the month view tags it "Plan", shows its savings % points like any whole month, the tooltip
   says "(plan)", and drops the to-the-day bar next to it). Other pages keep
   the current month real.
+- **Plan full window on the computer (v4.05, 20 Dec 2026):** on screens wider than 680px the Plan
+  title bar and table drop the 940px cap and fill the window width; the table box is as tall as
+  the window (100vh - 250px) instead of 74vh. Phone layout unchanged.
 - **AMAZON account merged into CREDITS (v4.04, 20 Dec 2026):** the 44 old AMAZON rows were
   moved in Firestore to account CREDITS (acd/c3 CREDITS, ac 6, ILLIQUID, 3_HARD), with
   `acdf` = `Amazon` and transfer detail `T` -> `Amazon`. Their expenses and incomes keep
