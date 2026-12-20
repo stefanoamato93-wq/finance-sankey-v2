@@ -213,6 +213,13 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   only; the month view tags it "Plan", shows its savings % points like any whole month, the tooltip
   says "(plan)", and drops the to-the-day bar next to it). Other pages keep
   the current month real.
+- **AMAZON account merged into CREDITS (v4.04, 20 Dec 2026):** the 44 old AMAZON rows were
+  moved in Firestore to account CREDITS (acd/c3 CREDITS, ac 6, ILLIQUID, 3_HARD), with
+  `acdf` = `Amazon` and transfer detail `T` -> `Amazon`. Their expenses and incomes keep
+  label/detail, so Cash Flow and Sankey still count them (e.g. Technology paid from credits).
+  The CREDITS / DEBTS drill-down line is now `acdf` when set, else `Amazon` for an EXPENSES
+  row on CREDITS, else DETAIL. New Amazon top-ups in the tracker: use detail `Amazon`.
+  Backup of the old rows: `Personal Finance\backups\amazon-rows-before-credits_2026-12-20_0945.json`.
 - **Net Worth chart Yearly view (v4.03, 20 Dec 2026):** a `Y` button next to `%` and the
   dates icon switches the chart between months and years (saved per device, key
   `fs2-nwyear-v1`). Net worth line: one point per year end (Dec), plus the first month of the
