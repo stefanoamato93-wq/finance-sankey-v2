@@ -1235,6 +1235,16 @@
 /* Plan page top line (1 Nov 2026): big OK / NOT OK for this year, small flags for the others */
 .ytstat{display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:6px 10px 10px; padding:8px 14px; border-radius:12px; border:1px solid var(--grid);}
 .ytstat .why b.ok{color:#5fc28a;} .ytstat .why b.over{color:#e58a8a;} .ytstat .ytflags{margin:0 0 0 auto; gap:4px;}
+/* v4.07 (24 Dec 2026): "Puoi ancora spendere" box under the OK line: this month's plan minus actual, per detail, biggest first */
+.leftbox{margin:-4px 10px 10px; padding:8px 14px; border:1px solid var(--grid); border-radius:12px; font-size:12.5px;}
+.leftbox summary{cursor:pointer; list-style:none; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
+.leftbox summary::-webkit-details-marker{display:none;}
+.leftbox summary .lbv{font-size:16px; font-weight:800; color:#5fc28a;} .leftbox summary .lbv.over{color:#e58a8a;}
+.leftbox.over{border-color:#4a2a30;} .leftbox summary .lbal{background:#3a1d22; color:#e58a8a; border-radius:999px; padding:1px 8px; font-size:11.5px; font-weight:700;}
+.leftbox summary .lbs{color:var(--muted); font-size:11.5px;} .leftbox summary .lbc{margin-left:auto; color:var(--muted); font-size:11px;}
+.leftbox .lbl{margin-top:8px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; font-variant-numeric:tabular-nums;}
+.leftbox .lbl .n{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .leftbox .lbl .n small{color:var(--muted); margin-left:6px;}
+.leftbox .lbl .v{text-align:right; white-space:nowrap; color:#5fc28a;} .leftbox .lbl .v.over{color:#e58a8a;} .leftbox .lbl .v small{color:var(--muted); font-weight:400; margin-left:6px;}
 .ytstat.ok{background:linear-gradient(90deg,#173022,#121c1a); border-color:#24452f;} .ytstat.over{background:linear-gradient(90deg,#301a1e,#1c1416); border-color:#4a2a30;}
 .ytstat .big{font-size:18px; font-weight:800; letter-spacing:.5px;} .ytstat.ok .big{color:#5fc28a;} .ytstat.over .big{color:#e58a8a;}
 .ytstat .yr{font-size:15px; font-weight:700; color:var(--ink);} .ytstat .why{color:var(--muted); font-size:12px;}
@@ -1772,7 +1782,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v4.06';
+const APP_VER='v4.07';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* v4.06 (20 Dec 2026): computer only, the Plan title bar follows the table width (the table is
    as wide as its open columns, 940px when all are closed, up to the whole window) */
@@ -6971,6 +6981,7 @@ function ytBoxHtml(fc, px){
     `<div class="fcsub">Each year has its own targets: type in a row to change that year (grey = the default). Safe income = BASE + TFR + FOODTICKETS. Savings = income \u2212 all expenses (inflation included).</div></details>`};
 }
 let ytOpen=true; try{ ytOpen=localStorage.getItem('fs2-yt-open-v1')!=='0'; }catch(e){}
+let lbOpen=false; try{ lbOpen=localStorage.getItem('fs2-left-open-v1')==='1'; }catch(e){}
 /* actuals of month mi per planKey (euros, spend positive), with the same keys as planRef();
    read from the real data (PV_REAL), so the plan view never feeds the plan back to itself */
 function planActual(mi){
@@ -7392,7 +7403,25 @@ function renderPlanCore(force){
   const sc=wrap.querySelector('.planscroll'), sl=sc?sc.scrollLeft:0, st=sc?sc.scrollTop:0;
   const YT=ytBoxHtml(fc, px); fireNeedRefresh();
   /* 13 Nov 2026: phone AND laptop keep every tool and setting behind the one small âš™ (laptop: a panel at the top right) */
-  wrap.innerHTML=YT.status+`<div class="plantools${mob ? ' pless' : ' dtl'}"><span class="pmv" role="group" aria-label="View">`+
+  /* v4.07 (24 Dec 2026): "Puoi ancora spendere X" = this month's expense plan minus actual so
+     far, per detail (inflation left out: plan only). Within a label, an overspent detail eats
+     the others; a label over its plan counts 0 (the month counts max(actual, plan) per label). */
+  const lbRows=[], lbLab=new Map();
+  exp.forEach(it=>{ if(it.ro==='infl') return; const p=+it.r.m[cm0]||0, a=actOfA(it, A0), d=p-a; if(!Math.round(d)) return;
+    lbRows.push({n:it.r.d, l:it.r.l, d, p, a}); const k=it.r.g+'|'+it.r.l; lbLab.set(k,(lbLab.get(k)||0)+d); });
+  const lbTot=[...lbLab.values()].reduce((s,v)=>s+Math.max(0,v),0);
+  /* over budget = labels past their plan: red chip in the closed box, over details listed first (worst first) */
+  const lbOv=[...lbLab.values()].filter(v=>Math.round(v)<0), lbOver=lbOv.reduce((s,v)=>s-v,0);
+  lbRows.sort((x,y)=> (x.d<0)!==(y.d<0) ? (x.d<0 ? -1 : 1) : x.d<0 ? x.d-y.d : y.d-x.d);
+  const lbName=r=> planEsc(r.n)+(norm(r.n)!==norm(r.l) ? `<small>${planEsc(r.l)}</small>` : '');
+  const lbHead=Math.round(lbTot)>0 ? `<span>Puoi ancora spendere</span><span class="lbv">${fmt(lbTot)}</span>`
+    : `<span class="lbv over">Budget finito</span>`;
+  const lbAl=lbOver>0.5 ? `<span class="lbal">Oltre budget +${fmt(lbOver)} \u00b7 ${lbOv.length} ${lbOv.length===1?'voce':'voci'}</span>` : '';
+  const leftBox=`<details class="leftbox${lbOver>0.5?' over':''}" id="leftbox"${lbOpen?' open':''}><summary>${lbHead}`+
+    `<span class="lbs">${MON[cm0%12]}</span>${lbAl}<span class="lbc">${lbOpen?'\u25b4':'\u25be'}</span></summary>`+
+    `<div class="lbl">${lbRows.map(r=>`<span class="n" title="${planEsc(r.l+' \u203a '+r.n)}">${lbName(r)}</span>`+
+      `<span class="v${r.d<0?' over':''}">${r.d<0?'+'+fmt(-r.d)+' over':fmt(r.d)}<small>${fmt(r.a)} / ${fmt(r.p)}</small></span>`).join('')}</div></details>`;
+  wrap.innerHTML=YT.status+leftBox+`<div class="plantools${mob ? ' pless' : ' dtl'}"><span class="pmv" role="group" aria-label="View">`+
     `<button type="button" data-pa="mv-m" aria-pressed="${planMobV!=='y'}">Month</button><button type="button" data-pa="mv-y" aria-pressed="${planMobV==='y'}">Year</button></span>${pnav}<span class="planmsg" role="status">${msg}</span>${mob ? '' : dlChip}${pobtn}</div>`+
     `<div class="planscroll"><table class="plan${mob ? ' pfit' : ''}"><thead>${mob ? headM : head}</thead><tbody>${body}</tbody></table></div>`+
     (planOpts ? planOptsHtml() : '');
@@ -7737,7 +7766,9 @@ function planInit(){
       planPush(); PLAN.rows=planSeed().rows; PLAN.incSeeded=true; planNote='Filled again with your last-12-month averages.'; planSave(); renderPlan(true); }
   });
   wrap.addEventListener('toggle',e=>{ if(e.target && e.target.id==='fcbox') fcOpen=e.target.open;
-    if(e.target && e.target.id==='ytbox'){ ytOpen=e.target.open; try{ localStorage.setItem('fs2-yt-open-v1', ytOpen?'1':'0'); }catch(_){} } }, true);
+    if(e.target && e.target.id==='ytbox'){ ytOpen=e.target.open; try{ localStorage.setItem('fs2-yt-open-v1', ytOpen?'1':'0'); }catch(_){} }
+    if(e.target && e.target.id==='leftbox'){ lbOpen=e.target.open; try{ localStorage.setItem('fs2-left-open-v1', lbOpen?'1':'0'); }catch(_){}
+      const c=e.target.querySelector('.lbc'); if(c) c.textContent=lbOpen?'\u25b4':'\u25be'; } }, true);
   wrap.addEventListener('focusin',e=>{ const t=e.target; if(!t.classList || !t.classList.contains('pc')) return;
     planFocus={r:+t.dataset.r, mi:t.dataset.mi!=null ? +t.dataset.mi : null}; t.dataset.o=t.value; try{ t.select(); }catch(x){} });
   wrap.addEventListener('change',e=>{

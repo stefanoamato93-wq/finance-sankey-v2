@@ -213,6 +213,15 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   only; the month view tags it "Plan", shows its savings % points like any whole month, the tooltip
   says "(plan)", and drops the to-the-day bar next to it). Other pages keep
   the current month real.
+- **"Puoi ancora spendere" box (v4.07, 24 Dec 2026):** right under the OK / NOT OK line of the
+  Plan (phone and computer), a box that opens and closes (closed by default, state kept in
+  `fs2-left-open-v1`). Headline = this month's expense plan minus actual so far, summed per
+  label with each label floored at 0 (an over label does not eat the others, same as the
+  month counting max(actual, plan) per label). Inflation is left out (plan only). Inside:
+  one line per detail with money left or spent past plan (detail, label, left, actual / plan).
+  Over budget: a red chip "Oltre budget +Y · N voci" in the closed box, red border, over
+  details listed first (worst first), then the rest biggest to smallest. With nothing left
+  the headline says "Budget finito".
 - **Plan width follows open columns (v4.06, 20 Dec 2026):** on the computer the Plan card is
   `width:fit-content`: 940px when all years are closed, wider as months open, up to the window
   width (then it scrolls). A ResizeObserver keeps the title bar (Avg/m, K) the same width.
