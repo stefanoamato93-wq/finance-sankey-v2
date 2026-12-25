@@ -220,6 +220,8 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   month counting max(actual, plan) per label). Inflation is left out (plan only). Inside:
   one line per detail with money left or spent past plan (detail, label, left, actual / plan).
   v4.08: left, actual and "/ plan" are three aligned columns, every value on one row.
+  v4.09: the headline also shows "X €/giorno · N giorni" = left / days left in the month
+  (today included); hidden when nothing is left.
   Over budget: a red chip "Oltre budget +Y · N voci" in the closed box, red border, over
   details listed first (worst first), then the rest biggest to smallest. With nothing left
   the headline says "Budget finito".
