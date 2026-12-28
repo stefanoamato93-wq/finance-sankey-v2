@@ -1106,8 +1106,11 @@
   @media (hover:hover){ .plan td.n button[data-padd], .plan td.n button[data-paddl], .plan td.n button[data-pt]{opacity:0;}
     .plan tr:hover td.n button[data-padd], .plan tr:hover td.n button[data-paddl], .plan tr:hover td.n button[data-pt], .plan td.n button:focus-visible{opacity:1;} }
   /* plan change since the month began (9 Nov 2026) */
-  .plan td small.dl{display:block; font-size:9.5px; font-weight:600; line-height:1.1; text-align:right;
-    height:0; overflow:visible; white-space:nowrap;}   /* 28 Dec 2026 (v4.12): the change takes no height, so the main number stays on the same line as cells without one */
+  .plan td small.dl{display:block; font-size:9.5px; font-weight:600; line-height:11px; height:11px; text-align:right; white-space:nowrap;}
+  /* 28 Dec 2026 (v4.13): an empty spacer as tall as the change sits above the number, so the number stays
+     centred on the row (same line as cells without a change) and the change never spills into the next row */
+  .plan td:has(small.dl)::before{content:''; display:block; height:11px;}
+  .plan.pfit td small.dl{line-height:12px; height:12px;} .plan.pfit td:has(small.dl)::before{height:12px;}
   .plan small.dl.gd{color:#5fc28a;} .plan small.dl.bd{color:#e58a8a;}
   .plantools .dlsum{font-size:11.5px; padding:4px 10px; border-radius:999px; background:#1a2234; color:var(--muted);}
   .plantools .dlsum b.gd{color:#5fc28a;} .plantools .dlsum b.bd{color:#e58a8a;}
@@ -1786,7 +1789,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v4.12';
+const APP_VER='v4.13';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* v4.06 (20 Dec 2026): computer only, the Plan title bar follows the table width (the table is
    as wide as its open columns, 940px when all are closed, up to the whole window) */

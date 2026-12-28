@@ -223,6 +223,7 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   v4.10: fixed garbled characters (e.g. 'Â·', 'â‚¬', 'âœ•') across the app; the Shares held box shows ·, € and the ✕ remove button again.
   v4.11: Plan page (computer): a 'Months' button next to Expand / Collapse in the top-left cell opens or folds the months of every year at once (▸ Months = all closed, ◂ Months = some open).
   v4.12: Plan table: a ▲/▼ change under a number takes no height, so the main number stays on the same line as the cells without a change.
+  v4.13: fix of v4.12 (the change spilled into the next row on short rows): cells with a change get an empty spacer above the number as tall as the change, so the number stays centred and the change stays inside its row.
   v4.09: the headline also shows "X €/giorno · N giorni" = left / days left in the month
   (today included); hidden when nothing is left.
   Over budget: a red chip "Oltre budget +Y · N voci" in the closed box, red border, over
