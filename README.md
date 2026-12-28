@@ -225,6 +225,7 @@ browser: it reads only Firebase data (net worth, plan, forecast settings), never
   v4.12: Plan table: a ▲/▼ change under a number takes no height, so the main number stays on the same line as the cells without a change.
   v4.13: fix of v4.12 (the change spilled into the next row on short rows): cells with a change get an empty spacer above the number as tall as the change, so the number stays centred and the change stays inside its row.
   v4.14: replaces the v4.13 spacer (rows had two heights, 58 vs 36 px): the change takes no height again and, while any change is shown, every Plan body row is 48 px, so all rows match and the change fits inside its row.
+  v4.15: Plan (computer): numbers you can type in (input boxes) now line up on the right with the computed numbers (the box's 4px padding + 1px border is pulled out with a -5px margin). Phone unchanged.
   v4.09: the headline also shows "X €/giorno · N giorni" = left / days left in the month
   (today included); hidden when nothing is left.
   Over budget: a red chip "Oltre budget +Y · N voci" in the closed box, red border, over

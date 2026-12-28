@@ -1080,7 +1080,8 @@
   .plan td.n button.tw{width:18px; text-align:center; padding:2px 0;}
   .plan td.n button.tg{flex:1 1 auto; text-align:left; color:inherit; text-transform:inherit; padding:2px 0;}
   .plan input.pc{width:64px; background:transparent; color:var(--ink); border:1px solid transparent; border-radius:5px;
-                 padding:3px 4px; font:inherit; text-align:right;}
+                 padding:3px 4px; font:inherit; text-align:right;
+                 margin-right:-5px;}   /* 28 Dec 2026 (v4.15): pull out the 4px padding + 1px border so typed numbers line up with computed ones */
   .plan input.pc:hover{border-color:var(--grid);}
   .plan input.pc:focus{outline:none; border-color:#8fb0ff; background:var(--bg);}
   .plan td.yt input.pc{font-weight:700;}
@@ -1306,7 +1307,7 @@
     .plan tbody td{height:46px; box-sizing:border-box;}
     .plan td.n .nm > span, .plan td.n button.tg{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden;}
     /* 16px: iPhone zooms into any box with smaller text when you tap it */
-    .plan input.pc{padding:6px 3px; font-size:16px; border-color:var(--grid); background:var(--bg);}
+    .plan input.pc{padding:6px 3px; font-size:16px; border-color:var(--grid); background:var(--bg); margin-right:0;}
     .pmv{display:inline-flex; gap:0; flex:0 0 auto;} .pmv button:first-child{border-radius:7px 0 0 7px;} .pmv button:last-child{border-radius:0 7px 7px 0; margin-left:-1px;} .pmv button{position:relative;} .pmv button[aria-pressed="true"]{z-index:1;}
     .plan th.pmob span{font-size:12px; color:var(--ink);}
     .plan th.pmob button{font-size:20px; line-height:1; padding:0 8px; color:#8fb0ff;}
@@ -1788,7 +1789,7 @@ const CSV_URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=ou
    its header for the next load (SLIM_KEY in localStorage). */
 /* app version (1 Nov 2026): restarted at v2.20, +0.01 with every update pushed live;
    shown under the account icon and in its menu */
-const APP_VER='v4.14';
+const APP_VER='v4.15';
 ['appVer','appVerM'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=APP_VER; });
 /* v4.06 (20 Dec 2026): computer only, the Plan title bar follows the table width (the table is
    as wide as its open columns, 940px when all are closed, up to the whole window) */
